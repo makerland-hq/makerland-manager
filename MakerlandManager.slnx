@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MakerlandManager.App/MakerlandManager.App.csproj" />
+    <Project Path="src/MakerlandManager.Cli/MakerlandManager.Cli.csproj" />
+    <Project Path="src/MakerlandManager.Core/MakerlandManager.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MakerlandManager.Tests/MakerlandManager.Tests.csproj" />
+  </Folder>
+</Solution>

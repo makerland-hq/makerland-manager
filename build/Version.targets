@@ -1,0 +1,131 @@
+<Project>
+
+  <!--
+    Every version comes from the nearest v-prefixed tag, read with git describe:
+
+      HEAD                          MmVersion             MmMsiVersion  FileVersion
+      at v1.2.3                     1.2.3                 1.2.3         1.2.3.0
+      at v1.3.0-rc.1                1.3.0-rc.1            1.3.0         1.3.0.0
+      4 commits after v1.2.3        1.2.4-0.dev.4         1.2.4         1.2.4.4
+      4 commits after v1.3.0-rc.1   1.3.0-rc.1.dev.4      1.3.0         1.3.0.4
+      no tag yet, 9 commits         0.0.1-0.dev.9         0.0.1         0.0.1.9
+
+    Windows Installer compares only the first three fields, so the installer lets builds of one version replace each
+    other. Write rc.1, not rc1: SemVer compares rc10 and rc9 as strings.
+
+    Set MmVersion (a property or an environment variable) to skip git describe, and MmCommit with it. CI does, since a
+    release tag can share its commit with a prerelease tag and git describe may pick either.
+  -->
+
+  <PropertyGroup>
+    <!-- The commit is already in InformationalVersion, written below. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <MmRepoRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)..'))</MmRepoRoot>
+    <MmCommitsSinceTag Condition="'$(MmCommitsSinceTag)' == ''">0</MmCommitsSinceTag>
+  </PropertyGroup>
+
+  <Target Name="MmDescribe" Condition="'$(MmVersion)' == ''">
+    <!-- The pattern is quoted so a POSIX shell does not glob it. -->
+    <Exec Command="git describe --tags --long --dirty --abbrev=7 --match &quot;v[0-9]*&quot;"
+          WorkingDirectory="$(MmRepoRoot)"
+          ConsoleToMSBuild="true"
+          IgnoreExitCode="true"
+          IgnoreStandardErrorWarningFormat="true"
+          StandardOutputImportance="low"
+          StandardErrorImportance="low"
+          EchoOff="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_MmDescribe" />
+      <Output TaskParameter="ExitCode" PropertyName="_MmDescribeExit" />
+    </Exec>
+
+    <PropertyGroup Condition="'$(_MmDescribeExit)' == '0'">
+      <_MmDescribeMatch>$([System.Text.RegularExpressions.Regex]::Match('$(_MmDescribe)', '^v(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.]+)?-(\d+)-g([0-9a-f]+)(-dirty)?$'))</_MmDescribeMatch>
+    </PropertyGroup>
+    <Error Condition="'$(_MmDescribeExit)' == '0' and '$(_MmDescribeMatch)' == ''"
+           Text="The nearest tag ($(_MmDescribe)) is not vMAJOR.MINOR.PATCH with an optional prerelease of dot-separated letters and digits." />
+
+    <PropertyGroup Condition="'$(_MmDescribeMatch)' != ''">
+      <_MmTagMajor>$([System.Text.RegularExpressions.Regex]::Match('$(_MmDescribe)', '^v(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.]+)?-(\d+)-g([0-9a-f]+)(-dirty)?$').Groups[1].Value)</_MmTagMajor>
+      <_MmTagMinor>$([System.Text.RegularExpressions.Regex]::Match('$(_MmDescribe)', '^v(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.]+)?-(\d+)-g([0-9a-f]+)(-dirty)?$').Groups[2].Value)</_MmTagMinor>
+      <_MmTagPatch>$([System.Text.RegularExpressions.Regex]::Match('$(_MmDescribe)', '^v(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.]+)?-(\d+)-g([0-9a-f]+)(-dirty)?$').Groups[3].Value)</_MmTagPatch>
+      <_MmTagPrerelease>$([System.Text.RegularExpressions.Regex]::Match('$(_MmDescribe)', '^v(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.]+)?-(\d+)-g([0-9a-f]+)(-dirty)?$').Groups[4].Value)</_MmTagPrerelease>
+      <MmCommitsSinceTag>$([System.Text.RegularExpressions.Regex]::Match('$(_MmDescribe)', '^v(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.]+)?-(\d+)-g([0-9a-f]+)(-dirty)?$').Groups[5].Value)</MmCommitsSinceTag>
+      <MmCommit>$([System.Text.RegularExpressions.Regex]::Match('$(_MmDescribe)', '^v(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.]+)?-(\d+)-g([0-9a-f]+)(-dirty)?$').Groups[6].Value)</MmCommit>
+      <MmCommit Condition="$(_MmDescribe.EndsWith('-dirty'))">$(MmCommit).dirty</MmCommit>
+    </PropertyGroup>
+
+    <!-- No tag yet: count every commit as if after v0.0.0. -->
+    <Exec Condition="'$(_MmDescribeExit)' != '0'"
+          Command="git rev-list --count HEAD"
+          WorkingDirectory="$(MmRepoRoot)"
+          ConsoleToMSBuild="true"
+          IgnoreExitCode="true"
+          IgnoreStandardErrorWarningFormat="true"
+          StandardOutputImportance="low"
+          StandardErrorImportance="low"
+          EchoOff="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_MmCommitCount" />
+      <Output TaskParameter="ExitCode" PropertyName="_MmCommitCountExit" />
+    </Exec>
+    <Error Condition="'$(_MmDescribeExit)' != '0' and '$(_MmCommitCountExit)' != '0'"
+           Text="Cannot read the version from git in $(MmRepoRoot). Build from a clone, or pass -p:MmVersion=&lt;semver&gt;." />
+    <PropertyGroup Condition="'$(_MmDescribeExit)' != '0'">
+      <_MmTagMajor>0</_MmTagMajor>
+      <_MmTagMinor>0</_MmTagMinor>
+      <_MmTagPatch>0</_MmTagPatch>
+      <MmCommitsSinceTag>$(_MmCommitCount)</MmCommitsSinceTag>
+    </PropertyGroup>
+
+    <PropertyGroup>
+      <MmVersion Condition="'$(MmCommitsSinceTag)' == '0'">$(_MmTagMajor).$(_MmTagMinor).$(_MmTagPatch)$(_MmTagPrerelease)</MmVersion>
+      <MmVersion Condition="'$(MmCommitsSinceTag)' != '0' and '$(_MmTagPrerelease)' != ''">$(_MmTagMajor).$(_MmTagMinor).$(_MmTagPatch)$(_MmTagPrerelease).dev.$(MmCommitsSinceTag)</MmVersion>
+      <MmVersion Condition="'$(MmCommitsSinceTag)' != '0' and '$(_MmTagPrerelease)' == ''">$(_MmTagMajor).$(_MmTagMinor).$([MSBuild]::Add($(_MmTagPatch), 1))-0.dev.$(MmCommitsSinceTag)</MmVersion>
+    </PropertyGroup>
+  </Target>
+
+  <!-- A version handed in still names its commit when there is a repository to read it from. -->
+  <Target Name="MmCommit" Condition="'$(MmCommit)' == ''" DependsOnTargets="MmDescribe">
+    <Exec Command="git describe --always --dirty --abbrev=7 --exclude &quot;*&quot;"
+          WorkingDirectory="$(MmRepoRoot)"
+          ConsoleToMSBuild="true"
+          IgnoreExitCode="true"
+          IgnoreStandardErrorWarningFormat="true"
+          StandardOutputImportance="low"
+          StandardErrorImportance="low"
+          EchoOff="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_MmHeadCommit" />
+      <Output TaskParameter="ExitCode" PropertyName="_MmHeadCommitExit" />
+    </Exec>
+    <PropertyGroup Condition="'$(_MmHeadCommitExit)' == '0'">
+      <MmCommit>$(_MmHeadCommit.Replace('-dirty', '.dirty'))</MmCommit>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="MmVersion"
+          DependsOnTargets="MmDescribe;MmCommit"
+          BeforeTargets="GetAssemblyVersion;GenerateAssemblyInfo;GenerateNuspec;CoreCompile">
+    <PropertyGroup>
+      <_MmVersionPattern>^(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.]+)?$</_MmVersionPattern>
+      <_MmMajor>$([System.Text.RegularExpressions.Regex]::Match('$(MmVersion)', '$(_MmVersionPattern)').Groups[1].Value)</_MmMajor>
+      <_MmMinor>$([System.Text.RegularExpressions.Regex]::Match('$(MmVersion)', '$(_MmVersionPattern)').Groups[2].Value)</_MmMinor>
+      <_MmPatch>$([System.Text.RegularExpressions.Regex]::Match('$(MmVersion)', '$(_MmVersionPattern)').Groups[3].Value)</_MmPatch>
+    </PropertyGroup>
+    <Error Condition="'$(_MmMajor)' == ''" Text="MmVersion '$(MmVersion)' is not MAJOR.MINOR.PATCH with an optional prerelease of dot-separated letters and digits." />
+    <!-- The MSI ProductVersion limits: 255.255.65535. FileVersion fields are 16 bits. -->
+    <Error Condition="$(_MmMajor) &gt; 255 or $(_MmMinor) &gt; 255 or $(_MmPatch) &gt; 65535" Text="MmVersion '$(MmVersion)' does not fit an MSI ProductVersion (at most 255.255.65535)." />
+    <Error Condition="$(MmCommitsSinceTag) &gt; 65535" Text="More than 65535 commits since the last tag do not fit in FileVersion." />
+
+    <PropertyGroup>
+      <MmMsiVersion>$(_MmMajor).$(_MmMinor).$(_MmPatch)</MmMsiVersion>
+      <MmInformationalVersion>$(MmVersion)</MmInformationalVersion>
+      <MmInformationalVersion Condition="'$(MmCommit)' != ''">$(MmVersion)+$(MmCommit)</MmInformationalVersion>
+
+      <Version>$(MmVersion)</Version>
+      <PackageVersion>$(MmVersion)</PackageVersion>
+      <AssemblyVersion>$(MmMsiVersion).0</AssemblyVersion>
+      <FileVersion>$(MmMsiVersion).$(MmCommitsSinceTag)</FileVersion>
+      <InformationalVersion>$(MmInformationalVersion)</InformationalVersion>
+    </PropertyGroup>
+  </Target>
+
+</Project>

@@ -1,0 +1,35 @@
+<Project>
+
+  <!--
+    Publishes a licenses folder: this project's license, the texts in /licenses, and the license and notice files inside
+    each package that ships. A package without such a file has to be named in licenses/README.md.
+  -->
+  <Target Name="PublishLicenses" AfterTargets="ComputeResolvedFilesToPublishList" DependsOnTargets="ResolvePackageAssets;ResolveRuntimePackAssets">
+    <ItemGroup>
+      <_ShippedFile Include="@(RuntimeCopyLocalItems);@(NativeCopyLocalItems);@(RuntimeTargetsCopyLocalItems)" />
+      <_ShippedPackage Include="@(_ShippedFile->'%(NuGetPackageId)/%(NuGetPackageVersion)'->Distinct())" />
+      <_ShippedPackage Update="@(_ShippedPackage)">
+        <Id>$([System.IO.Path]::GetDirectoryName('%(Identity)'))</Id>
+        <Folder>$(NuGetPackageRoot)$([System.String]::Copy('%(Identity)').ToLowerInvariant())</Folder>
+      </_ShippedPackage>
+      <_ShippedPackage Include="@(ResolvedRuntimePack->'%(NuGetPackageId)')" Id="%(ResolvedRuntimePack.NuGetPackageId)" Folder="%(ResolvedRuntimePack.PackageDirectory)" />
+
+      <_PackageLicense Include="%(_ShippedPackage.Folder)/*licen*;%(_ShippedPackage.Folder)/*notice*" Id="%(_ShippedPackage.Id)" />
+      <_LicensedId Include="@(_PackageLicense->'%(Id)'->Distinct())" />
+      <_UnlicensedId Include="@(_ShippedPackage->'%(Id)'->Distinct())" Exclude="@(_LicensedId)" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_LicenseIndex>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../licenses/README.md'))</_LicenseIndex>
+    </PropertyGroup>
+    <Error Condition="'%(_UnlicensedId.Identity)' != '' and !$(_LicenseIndex.Contains('`%(_UnlicensedId.Identity)`'))"
+           Text="%(_UnlicensedId.Identity) ships without its license. Add its text to the licenses folder and name it in licenses/README.md." />
+
+    <ItemGroup>
+      <ResolvedFileToPublish Include="$(MSBuildThisFileDirectory)../LICENSE" RelativePath="licenses/LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />
+      <_LicenseText Include="$(MSBuildThisFileDirectory)../licenses/*" />
+      <ResolvedFileToPublish Include="@(_LicenseText)" RelativePath="licenses/%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+      <ResolvedFileToPublish Include="@(_PackageLicense)" RelativePath="licenses/packages/%(_PackageLicense.Id)/%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+</Project>

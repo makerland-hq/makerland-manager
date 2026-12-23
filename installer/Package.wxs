@@ -1,0 +1,42 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <!-- msiexec /i makerland-manager.msi /qn. It has no properties and no dialogs. Users' settings stay on uninstall. -->
+  <Package Name="Makerland Manager"
+           Manufacturer="Makerland"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="380F21ED-4061-4EAB-A714-CC33A3801CE9"
+           Scope="perMachine">
+
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of [ProductName] is already installed. Uninstall it first to install this one." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon.ico" SourceFile="..\src\MakerlandManager.App\Assets\AppIcon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Makerland Manager" />
+    </StandardDirectory>
+
+    <Feature Id="Main">
+      <Files Directory="INSTALLFOLDER" Include="$(var.PayloadDir)**">
+        <Exclude Files="$(var.PayloadDir)mm.exe" />
+      </Files>
+
+      <Component Directory="INSTALLFOLDER">
+        <File Source="$(var.PayloadDir)mm.exe" KeyPath="yes" />
+        <Environment Id="Path" Name="PATH" Value="[INSTALLFOLDER]" Part="last" Action="set" System="yes" Permanent="no" />
+      </Component>
+
+      <Component Directory="ProgramMenuFolder" Guid="7F0547F2-6252-47E3-97BB-B62398F7D259">
+        <Shortcut Id="StartMenu" Name="Makerland Manager" Target="[INSTALLFOLDER]Makerland Manager.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\Makerland\Makerland Manager" Name="StartMenu" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </Feature>
+
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+  </Package>
+
+</Wix>

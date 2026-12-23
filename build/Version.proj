@@ -1,0 +1,6 @@
+<Project>
+
+  <!-- Prints the versions for CI: dotnet msbuild build/Version.proj -t:MmVersion -getProperty:MmVersion -->
+  <Import Project="Version.targets" />
+
+</Project>

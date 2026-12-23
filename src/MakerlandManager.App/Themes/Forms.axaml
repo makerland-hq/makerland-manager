@@ -1,0 +1,280 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:MakerlandManager.App.Controls">
+
+  <Style Selector="c|FormSection">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Spacing="14">
+          <Border BorderBrush="{DynamicResource MlBorder}" BorderThickness="0,0,0,1" Padding="0,0,0,8">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="display" FontSize="15" Text="{TemplateBinding Header}" />
+              <ContentPresenter Grid.Column="1" Content="{TemplateBinding Aside}" VerticalAlignment="Bottom"
+                                TextElement.FontSize="12" TextElement.Foreground="{DynamicResource MlTextDim}" />
+            </Grid>
+          </Border>
+          <ContentPresenter Content="{TemplateBinding Content}" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="c|FormField">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="20">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="0,8,0,0">
+            <TextBlock FontWeight="Medium" Text="{TemplateBinding Header}" />
+            <TextBlock Text=" *" Foreground="{DynamicResource MlCoral}" IsVisible="{TemplateBinding Required}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="6" MaxWidth="520" HorizontalAlignment="Left" MinWidth="320">
+            <ContentPresenter Content="{TemplateBinding Content}" MinHeight="34" VerticalContentAlignment="Center" />
+            <TextBlock Classes="dim" FontSize="12" TextWrapping="Wrap" Text="{TemplateBinding Hint}"
+                       IsVisible="{TemplateBinding Hint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MlDanger}" Text="{TemplateBinding Error}"
+                       IsVisible="{TemplateBinding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="TextBox.field">
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="Padding" Value="11,0" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource MlSurfaceSunk}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlBorderStrong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource MlRadiusMd}" />
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+  <Style Selector="TextBox.field.mono">
+    <Setter Property="FontFamily" Value="{DynamicResource MlMono}" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="TextBox.field.area">
+    <Setter Property="AcceptsReturn" Value="True" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Padding" Value="11,8" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+  </Style>
+  <Style Selector="TextBox.field:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource MlSurfaceSunk}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlChipActiveBorder}" />
+  </Style>
+  <Style Selector="TextBox.field:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource MlSurfaceSunk}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlCoral}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="TextBox.field:disabled /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource MlSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlBorder}" />
+  </Style>
+  <Style Selector="TextBox.field:error /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource MlDanger}" />
+  </Style>
+  <Style Selector="TextBox.narrow">
+    <Setter Property="Width" Value="90" />
+    <Setter Property="MinWidth" Value="0" />
+  </Style>
+
+  <Style Selector="ComboBox.field">
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="11,0,8,0" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Background" Value="{DynamicResource MlSurfaceSunk}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlBorderStrong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource MlRadiusMd}" />
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+  <Style Selector="ComboBox.field:pointerover /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource MlSurfaceSunk}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlChipActiveBorder}" />
+  </Style>
+
+  <Style Selector="ComboBox.field.mono">
+    <Setter Property="FontFamily" Value="{DynamicResource MlMono}" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="ComboBox.field /template/ TextBox#PART_EditableTextBox">
+    <Setter Property="Padding" Value="11,0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ComboBox.field /template/ Border#PopupBorder">
+    <Setter Property="Background" Value="{DynamicResource MlSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlBorderStrong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource MlRadiusMd}" />
+    <Setter Property="Padding" Value="0,4" />
+  </Style>
+  <Style Selector="ComboBox.field ComboBoxItem">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Margin" Value="4,0" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource MlRadiusSm}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+  <Style Selector="ComboBox.field ComboBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MlHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+  <Style Selector="ComboBox.field ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MlChipActiveBg}" />
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+
+  <!-- A drop-down that opens a list of check boxes, looking like ComboBox.field. -->
+  <Style Selector="Button.select">
+    <Setter Property="Height" Value="34" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="11,0,10,0" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Background" Value="{DynamicResource MlSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlBorderStrong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource MlRadiusMd}" />
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+  <Style Selector="Button.select:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.select:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.select:flyout-open /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MlSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlChipActiveBorder}" />
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+  <Style Selector="FlyoutPresenter.menu">
+    <Setter Property="Background" Value="{DynamicResource MlSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlBorderStrong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource MlRadiusMd}" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MaxHeight" Value="320" />
+  </Style>
+  <Style Selector="CheckBox.menu">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="Margin" Value="8,0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="ToggleSwitch.ml">
+    <Setter Property="OnContent" Value="" />
+    <Setter Property="OffContent" Value="" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+
+  <Style Selector="Border.well">
+    <Setter Property="Padding" Value="16" />
+    <Setter Property="Background" Value="{DynamicResource MlSurfaceSunk}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource MlRadiusLg}" />
+  </Style>
+
+  <Style Selector="CheckBox, RadioButton.option">
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+
+  <Style Selector="RadioButton.tab">
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="tab" Height="40" Padding="2,0" Background="Transparent" BorderThickness="0,0,0,2" BorderBrush="Transparent">
+          <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" VerticalAlignment="Center"
+                            Foreground="{DynamicResource MlTextDim}" FontWeight="Medium" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="RadioButton.tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+  <Style Selector="RadioButton.tab:checked /template/ Border#tab">
+    <Setter Property="BorderBrush" Value="{DynamicResource MlCoral}" />
+  </Style>
+  <Style Selector="RadioButton.tab:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="Border.table">
+    <Setter Property="BorderBrush" Value="{DynamicResource MlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Border.tablehead">
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="Background" Value="{DynamicResource MlSurfaceSunk}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlBorder}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="Border.tablehead TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource MlTextDim}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Border.banner">
+    <Setter Property="Padding" Value="14,11" />
+    <Setter Property="CornerRadius" Value="{DynamicResource MlRadiusMd}" />
+  </Style>
+  <Style Selector="Border.banner.ok">
+    <Setter Property="Background" Value="{DynamicResource MlOkBg}" />
+  </Style>
+  <Style Selector="Border.banner.warn">
+    <Setter Property="Background" Value="{DynamicResource MlWarnBg}" />
+  </Style>
+  <Style Selector="Border.banner.danger">
+    <Setter Property="Background" Value="{DynamicResource MlDangerBg}" />
+  </Style>
+
+  <Style Selector="Border.tag">
+    <Setter Property="Height" Value="22" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource MlRadiusPill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.tag TextBlock">
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Border.code">
+    <Setter Property="Padding" Value="14,12" />
+    <Setter Property="CornerRadius" Value="{DynamicResource MlRadiusMd}" />
+    <Setter Property="Background" Value="{DynamicResource MlSurfaceSunk}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.code SelectableTextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource MlMono}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="LetterSpacing" Value="0" />
+    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="Foreground" Value="{DynamicResource MlCode}" />
+  </Style>
+  <Style Selector="Border.done">
+    <Setter Property="Background" Value="{DynamicResource MlOk}" />
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+  <Style Selector="TextBlock.overbudget">
+    <Setter Property="Foreground" Value="{DynamicResource MlDanger}" />
+  </Style>
+</Styles>

@@ -1,0 +1,6 @@
+<Project>
+
+  <!-- Not the repo's: its settings are for .NET projects. -->
+  <Import Project="$(MSBuildThisFileDirectory)..\build\Version.targets" />
+
+</Project>

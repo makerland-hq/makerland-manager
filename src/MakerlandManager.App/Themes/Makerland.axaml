@@ -1,0 +1,75 @@
+<!--
+  Colours from the Makerland design system, converted from oklch. Dark is the default theme.
+  Text uses the platform's fonts; Poppins is only for titles and the wordmark.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <Color x:Key="MlBgColor">#0A0A0B</Color>
+      <Color x:Key="MlSurfaceColor">#111114</Color>
+      <Color x:Key="MlSurfaceSunkColor">#08080A</Color>
+      <SolidColorBrush x:Key="MlBg" Color="#0A0A0B" />
+      <SolidColorBrush x:Key="MlSurface" Color="#111114" />
+      <SolidColorBrush x:Key="MlSurfaceSunk" Color="#08080A" />
+      <SolidColorBrush x:Key="MlBorder" Color="#14FFFFFF" />
+      <SolidColorBrush x:Key="MlBorderStrong" Color="#24FFFFFF" />
+      <SolidColorBrush x:Key="MlHover" Color="#0FFFFFFF" />
+      <SolidColorBrush x:Key="MlChipActiveBg" Color="#1AFFFFFF" />
+      <SolidColorBrush x:Key="MlChipActiveBorder" Color="#47FFFFFF" />
+      <SolidColorBrush x:Key="MlText" Color="#F3F3F1" />
+      <SolidColorBrush x:Key="MlTextDim" Color="#9EF3F3F1" />
+      <SolidColorBrush x:Key="MlTextFaint" Color="#61F3F3F1" />
+      <SolidColorBrush x:Key="MlCode" Color="#BFF3F3F1" />
+      <SolidColorBrush x:Key="MlCoral" Color="#FF8A88" />
+      <SolidColorBrush x:Key="MlCoralSoft" Color="#FFA59D" />
+      <SolidColorBrush x:Key="MlCoralBg" Color="#4F1A1B" />
+      <SolidColorBrush x:Key="MlOnCoral" Color="#0A0A0B" />
+      <SolidColorBrush x:Key="MlOk" Color="#6ED274" />
+      <SolidColorBrush x:Key="MlWarn" Color="#FAC053" />
+      <SolidColorBrush x:Key="MlDanger" Color="#FF847C" />
+      <SolidColorBrush x:Key="MlOkBg" Color="#16301A" />
+      <SolidColorBrush x:Key="MlWarnBg" Color="#382500" />
+      <SolidColorBrush x:Key="MlDangerBg" Color="#3D1716" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <Color x:Key="MlBgColor">#FBFBFA</Color>
+      <Color x:Key="MlSurfaceColor">#FFFFFF</Color>
+      <Color x:Key="MlSurfaceSunkColor">#F4F3F0</Color>
+      <SolidColorBrush x:Key="MlBg" Color="#FBFBFA" />
+      <SolidColorBrush x:Key="MlSurface" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="MlSurfaceSunk" Color="#F4F3F0" />
+      <SolidColorBrush x:Key="MlBorder" Color="#140F0F11" />
+      <SolidColorBrush x:Key="MlBorderStrong" Color="#240F0F11" />
+      <SolidColorBrush x:Key="MlHover" Color="#0F000000" />
+      <SolidColorBrush x:Key="MlChipActiveBg" Color="#0F000000" />
+      <SolidColorBrush x:Key="MlChipActiveBorder" Color="#33000000" />
+      <SolidColorBrush x:Key="MlText" Color="#0C0C0E" />
+      <SolidColorBrush x:Key="MlTextDim" Color="#A30C0C0E" />
+      <SolidColorBrush x:Key="MlTextFaint" Color="#6B0C0C0E" />
+      <SolidColorBrush x:Key="MlCode" Color="#BF0C0C0E" />
+      <SolidColorBrush x:Key="MlCoral" Color="#FE6270" />
+      <SolidColorBrush x:Key="MlCoralSoft" Color="#FF9492" />
+      <SolidColorBrush x:Key="MlCoralBg" Color="#FFE8E6" />
+      <SolidColorBrush x:Key="MlOnCoral" Color="#0C0C0E" />
+      <SolidColorBrush x:Key="MlOk" Color="#47AB4F" />
+      <SolidColorBrush x:Key="MlWarn" Color="#AB7400" />
+      <SolidColorBrush x:Key="MlDanger" Color="#CC272E" />
+      <SolidColorBrush x:Key="MlOkBg" Color="#E4F5E3" />
+      <SolidColorBrush x:Key="MlWarnBg" Color="#FFF0D4" />
+      <SolidColorBrush x:Key="MlDangerBg" Color="#FFE5E2" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- Avalonia's macOS default is Helvetica, and a family it can't find quietly becomes Helvetica too. -->
+  <OnPlatform x:Key="MlSans" x:TypeArguments="FontFamily"
+              Default="$Default" macOS=".AppleSystemUIFont" Windows="Segoe UI Variable Text, Segoe UI" />
+  <OnPlatform x:Key="MlMono" x:TypeArguments="FontFamily"
+              Default="DejaVu Sans Mono, monospace" macOS="Menlo" Windows="Cascadia Mono, Consolas" />
+  <FontFamily x:Key="MlDisplay">avares://Makerland Manager/Assets/Fonts#Poppins</FontFamily>
+  <CornerRadius x:Key="MlRadiusSm">6</CornerRadius>
+  <CornerRadius x:Key="MlRadiusMd">8</CornerRadius>
+  <CornerRadius x:Key="MlRadiusLg">12</CornerRadius>
+  <CornerRadius x:Key="MlRadiusPill">999</CornerRadius>
+
+</ResourceDictionary>

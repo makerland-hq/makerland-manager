@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- 7.7 needs .NET 11. -->
+    <PackageReference Include="Microsoft.PowerShell.SDK" Version="7.7.1" />
+    <PackageReference Include="Proof.Notes" Version="0.4.0-beta2" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Templates/*" LogicalName="MakerlandManager.Core.Templates.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Hosts/HostBundle.ps1" LogicalName="MakerlandManager.Core.Hosts.HostBundle.ps1" />
+  </ItemGroup>
+
+</Project>

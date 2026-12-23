@@ -1,0 +1,18 @@
+#cloud-config
+hostname: '%%HOSTNAME%%'
+%%FQDN%%
+preserve_hostname: false
+manage_etc_hosts: true
+ssh_pwauth: false
+users:
+  - name: '%%ADMINUSER%%'
+    groups: [sudo]
+    shell: /bin/bash
+    lock_passwd: false
+    sudo: 'ALL=(ALL) NOPASSWD:ALL'
+    passwd: '%%PASSWD%%'
+%%SSH_AUTHORIZED_KEYS%%
+chpasswd:
+  expire: false
+%%WRITE_FILES%%
+%%RUNCMD%%

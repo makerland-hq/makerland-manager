@@ -1,0 +1,510 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
+        xmlns:p="using:MakerlandManager.App.Platform"
+        xmlns:vm="using:MakerlandManager.App.ViewModels"
+        xmlns:c="using:MakerlandManager.App.Controls"
+        xmlns:core="using:MakerlandManager.Core.Inventory"
+        x:Class="MakerlandManager.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="avares://Makerland Manager/Assets/AppIcon.ico"
+        Title="{Binding WindowTitle}"
+        Width="1440" Height="900" MinWidth="960" MinHeight="600"
+        Background="{DynamicResource MlBg}"
+        Foreground="{DynamicResource MlText}"
+        FontFamily="{DynamicResource MlSans}"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="{x:Static p:WindowChrome.TitleBarHeight}"
+        p:WindowChrome.UnifiedToolbar="True">
+
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="{x:Static p:WindowChrome.TitleBarRow}" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <!-- Title row: the traffic lights sit at the left on macOS; on Windows the menu sits here and the caption buttons at the right. -->
+    <Border Grid.Row="0" BorderBrush="{DynamicResource MlBorder}" BorderThickness="0,0,0,1" Background="{DynamicResource MlBg}" chrome:WindowDecorationProperties.ElementRole="TitleBar">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto" p:WindowChrome.TitleRow="True">
+        <NativeMenuBar Grid.Column="0" VerticalAlignment="Center" chrome:WindowDecorationProperties.ElementRole="User" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="8,0,0,0">
+          <TextBlock Classes="dim" Text="{Binding ScopeName}" />
+          <TextBlock Classes="dim" Text="/" />
+          <TextBlock Text="Virtual machines" />
+        </StackPanel>
+        <Border Grid.Column="4" Width="260" Height="30" Padding="10,0" Margin="0,0,12,0" chrome:WindowDecorationProperties.ElementRole="User"
+                Background="{DynamicResource MlSurface}" BorderBrush="{DynamicResource MlBorder}" BorderThickness="1"
+                CornerRadius="{DynamicResource MlRadiusMd}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <c:StrokeIcon Width="14" Height="14" Data="{StaticResource IconSearch}" Foreground="{DynamicResource MlTextDim}" />
+            <TextBox Name="SearchBox" AutomationProperties.Name="Search hosts and VMs" Grid.Column="1" Classes="search" Margin="8,0" PlaceholderText="Search hosts and VMs" Text="{Binding Search}" />
+            <TextBlock Grid.Column="2" Classes="label" VerticalAlignment="Center" Text="{OnPlatform Default=Ctrl+K, macOS=⌘K}" />
+          </Grid>
+        </Border>
+        <Button Grid.Column="5" Classes="ml pill" Margin="0,0,12,0" chrome:WindowDecorationProperties.ElementRole="User">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:StatusDot Width="8" Height="8" Fill="{DynamicResource MlOk}" IsVisible="{Binding AgentOk}" />
+            <c:StatusDot Width="8" Height="8" Fill="{DynamicResource MlWarn}" IsVisible="{Binding !AgentOk}" />
+            <c:StrokeIcon Width="13" Height="13" Data="{StaticResource IconKey}" />
+            <TextBlock FontSize="12" Text="{Binding AgentText}" />
+          </StackPanel>
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="ml">
+              <StackPanel Width="340" Spacing="14">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:StatusDot Width="8" Height="8" Fill="{DynamicResource MlOk}" IsVisible="{Binding AgentOk}" VerticalAlignment="Center" />
+                  <c:StatusDot Width="8" Height="8" Fill="{DynamicResource MlWarn}" IsVisible="{Binding !AgentOk}" VerticalAlignment="Center" />
+                  <TextBlock FontSize="14" FontWeight="SemiBold" Text="{Binding AgentSummary}" />
+                </StackPanel>
+                <c:DefinitionList RowDefinitions="Auto,Auto,Auto,Auto,Auto" IsVisible="{Binding HasCertificate}">
+                  <TextBlock Grid.Row="0" Classes="dt" Text="Expires" />
+                  <TextBlock Grid.Row="0" Grid.Column="1" Classes="dd" Text="{Binding CertificateExpires}" />
+                  <TextBlock Grid.Row="1" Classes="dt" Text="Issued" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Classes="dd" Text="{Binding CertificateIssued}" />
+                  <TextBlock Grid.Row="2" Classes="dt" Text="Principals" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Classes="dd mono" Text="{Binding CertificatePrincipals}" />
+                  <TextBlock Grid.Row="3" Classes="dt" Text="Key ID" />
+                  <TextBlock Grid.Row="3" Grid.Column="1" Classes="dd mono" Text="{Binding CertificateKeyId}" />
+                  <TextBlock Grid.Row="4" Classes="dt" Text="Issuer" />
+                  <TextBlock Grid.Row="4" Grid.Column="1" Classes="dd mono" Text="{Binding CertificateIssuer}" />
+                </c:DefinitionList>
+                <StackPanel Spacing="8" IsVisible="{Binding CanSignIn}">
+                  <Button Classes="ml primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding SignInCommand}">
+                    <TextBlock FontSize="13" FontWeight="SemiBold" Text="{Binding SignInLabel}" />
+                  </Button>
+                  <TextBlock Classes="dim mono" FontSize="11" TextWrapping="Wrap" Text="{Binding SignInCommandText}" />
+                  <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MlDanger}" Text="{Binding SignInError}" IsVisible="{Binding HasSignInError}" />
+                </StackPanel>
+                <TextBlock Classes="dim" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding CannotSignIn}"
+                           Text="Set a sign-in command in Settings to sign in from here." />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <Button Grid.Column="6" Classes="ml" Command="{Binding ToggleJobsCommand}" ToolTip.Tip="Show or hide the jobs" chrome:WindowDecorationProperties.ElementRole="User">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock FontSize="12" Text="Jobs" />
+            <Border MinWidth="18" Height="18" Padding="5,0" CornerRadius="{DynamicResource MlRadiusPill}"
+                    Background="{DynamicResource MlCoralBg}" IsVisible="{Binding RunningJobs}">
+              <TextBlock FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding RunningJobs}" />
+            </Border>
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="240,*,Auto">
+      <!-- Sidebar -->
+      <Border Grid.Column="0" Background="{DynamicResource MlSurface}" BorderBrush="{DynamicResource MlBorder}" BorderThickness="0,0,1,0" Padding="10,16,10,10">
+        <DockPanel>
+          <Button DockPanel.Dock="Top" Classes="brand" Margin="0,0,0,16" Command="{Binding SelectScopeCommand}" ToolTip.Tip="All clusters">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Border Width="28" Height="28" CornerRadius="7" Background="{DynamicResource MlCoral}">
+                <TextBlock Classes="display" Text="M" FontSize="16" Foreground="{DynamicResource MlBg}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <TextBlock Classes="display title" Text="Makerland Manager" FontSize="15" LetterSpacing="-0.3" VerticalAlignment="Center" />
+              <TextBlock Classes="display home" Text="Go Home" FontSize="15" LetterSpacing="-0.3" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Button DockPanel.Dock="Bottom" Classes="nav" Margin="0,8,0,0" Click="OnSettings">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:StrokeIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource MlTextDim}" VerticalAlignment="Center" />
+              <TextBlock Classes="dim" Text="Settings" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <ScrollViewer>
+            <StackPanel Spacing="20">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="label" Text="CLUSTERS" Margin="8,0,8,6" />
+                <ItemsControl ItemsSource="{Binding Clusters}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:NavCluster">
+                      <StackPanel Spacing="2">
+                        <Button Classes="nav" Classes.selected="{Binding IsSelected}" CommandParameter="{Binding}"
+                                Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectScopeCommand}">
+                          <Grid ColumnDefinitions="Auto,*,Auto">
+                            <c:StrokeIcon Data="{StaticResource IconCluster}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Margin="8,0" VerticalAlignment="Center" Text="{Binding Name}" />
+                            <TextBlock Grid.Column="2" Classes="label" VerticalAlignment="Center" Text="{Binding Count}" />
+                          </Grid>
+                        </Button>
+                        <ItemsControl ItemsSource="{Binding Nodes}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:NavHost">
+                              <Button Classes="nav node" Classes.selected="{Binding IsSelected}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Error}"
+                                      Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectScopeCommand}">
+                              <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Panel VerticalAlignment="Center">
+                                  <c:StatusDot Width="6" Height="6" Fill="{DynamicResource MlOk}" IsVisible="{Binding IsUp}" />
+                                  <c:StatusDot Width="6" Height="6" Fill="{DynamicResource MlWarn}" IsVisible="{Binding IsDown}" />
+                                  <c:StatusDot Classes="pulse" Width="6" Height="6" Hollow="True" Fill="{DynamicResource MlTextDim}" IsVisible="{Binding Pending}" />
+                                </Panel>
+                                <TextBlock Grid.Column="1" Classes="dim" Margin="8,0" VerticalAlignment="Center" Text="{Binding Name}" />
+                                <TextBlock Grid.Column="2" Classes="label" VerticalAlignment="Center" Text="{Binding Count}" Classes.offline="{Binding IsDown}" />
+                              </Grid>
+                              </Button>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <StackPanel Spacing="2" IsVisible="{Binding HasStandaloneHosts}">
+                <TextBlock Classes="label" Text="HOSTS" Margin="8,0,8,6" />
+                <ItemsControl ItemsSource="{Binding StandaloneHosts}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:NavHost">
+                      <Button Classes="nav" Classes.selected="{Binding IsSelected}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Error}"
+                              Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectScopeCommand}">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <c:StrokeIcon Data="{StaticResource IconHost}" Foreground="{DynamicResource MlTextDim}" VerticalAlignment="Center" Classes.pulse="{Binding Pending}" />
+                        <TextBlock Grid.Column="1" Classes="dim" Margin="8,0" VerticalAlignment="Center" Text="{Binding Name}" />
+                        <TextBlock Grid.Column="2" Classes="label" VerticalAlignment="Center" Text="{Binding Count}"
+                                   Classes.offline="{Binding IsDown}" />
+                      </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <StackPanel Spacing="2">
+                <TextBlock Classes="label" Text="IMAGE LIBRARIES" Margin="8,0,8,6" />
+                <ItemsControl ItemsSource="{Binding Libraries}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="core:ImageLibrary">
+                      <Grid Margin="8,6" ColumnDefinitions="Auto,*,Auto">
+                        <c:StrokeIcon Data="{StaticResource IconLibrary}" Foreground="{DynamicResource MlTextDim}" VerticalAlignment="Top" Margin="0,1,0,0" />
+                        <StackPanel Grid.Column="1" Margin="8,0" Spacing="1">
+                          <TextBlock Text="{Binding Name}" />
+                          <TextBlock Classes="label" Text="{Binding Path}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Classes="dim" FontSize="11" VerticalAlignment="Center" Text="{Binding ReadableFrom}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <!-- Inventory -->
+      <DockPanel Grid.Column="1">
+        <Grid DockPanel.Dock="Top" Margin="28,24,28,16" ColumnDefinitions="*,Auto,Auto">
+          <StackPanel>
+            <TextBlock Classes="h1" Text="Virtual machines" />
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+              <TextBlock Classes="dim" FontSize="12" Text="{Binding Summary}" />
+              <TextBlock Classes="dim" FontSize="12" Text="·" IsVisible="{Binding HasAsOf}" />
+              <TextBlock Classes="dim mono" FontSize="12" Text="{Binding AsOf}" IsVisible="{Binding HasAsOf}" />
+            </StackPanel>
+          </StackPanel>
+          <Button Grid.Column="1" Classes="ml strong" Margin="0,0,16,0" VerticalAlignment="Bottom" Command="{Binding RefreshCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:StrokeIcon Width="14" Height="14" Data="{StaticResource IconRefresh}" />
+              <TextBlock FontSize="13" Text="Refresh" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="2" Classes="ml primary" VerticalAlignment="Bottom" Click="OnNewVmButton">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:StrokeIcon Width="14" Height="14" StrokeThickness="2.4" Data="{StaticResource IconPlus}" />
+              <TextBlock FontSize="13" FontWeight="SemiBold" Text="New VM" />
+            </StackPanel>
+          </Button>
+        </Grid>
+
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="28,0,28,16">
+          <RadioButton Classes="chip" GroupName="filter" Content="{Binding AllLabel}" IsChecked="{Binding ShowAll}" />
+          <RadioButton Classes="chip" GroupName="filter" Content="{Binding RunningLabel}" IsChecked="{Binding ShowRunning}" />
+          <RadioButton Classes="chip" GroupName="filter" Content="{Binding OffLabel}" IsChecked="{Binding ShowOff}" />
+          <RadioButton Classes="chip" GroupName="filter" Content="{Binding AttentionLabel}" IsChecked="{Binding ShowAttention}" />
+        </StackPanel>
+
+        <Border DockPanel.Dock="Top" Classes="banner" Classes.error="{Binding ProblemIsError}" Margin="28,0,28,16"
+                IsVisible="{Binding HasProblem}" ToolTip.Tip="{Binding ProblemDetail}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <c:StrokeIcon Width="14" Height="14" StrokeThickness="2.2" Data="{StaticResource IconAlert}" VerticalAlignment="Top" Margin="0,2,10,0" />
+            <TextBlock Grid.Column="1" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding Problem}" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
+              <Button Classes="link" FontSize="13" Content="Sign in" Command="{Binding SignInCommand}" IsVisible="{Binding OfferSignIn}" />
+              <Button Classes="link" FontSize="13" Content="Try again" Command="{Binding RefreshCommand}" IsVisible="{Binding !OfferSignIn}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- Jobs -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource MlSurfaceSunk}" BorderBrush="{DynamicResource MlBorder}" BorderThickness="0,1,0,0" Padding="28,10" IsVisible="{Binding ShowJobs}">
+          <StackPanel Spacing="10">
+            <Grid Height="32" ColumnDefinitions="Auto,Auto,*,Auto">
+              <TextBlock FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Text="Jobs" />
+              <TextBlock Grid.Column="1" Classes="dim" FontSize="13" Margin="10,0,0,0" VerticalAlignment="Center" Text="{Binding JobsSummary}" />
+              <Button Grid.Column="3" Classes="link quiet" FontSize="13" VerticalAlignment="Center" VerticalContentAlignment="Center"
+                      Content="Clear finished" Command="{Binding ClearFinishedCommand}" />
+            </Grid>
+            <ScrollViewer MaxHeight="220" IsVisible="{Binding Jobs.Count}">
+            <ItemsControl ItemsSource="{Binding Jobs}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="10" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:JobViewModel">
+                  <Grid ColumnDefinitions="*,Auto">
+                  <Button Grid.Column="1" Classes="link quiet" Margin="16,0,0,0" VerticalAlignment="Center" Content="Stop" Command="{Binding StopCommand}" IsVisible="{Binding CanStop}" />
+                  <Button Classes="job" Click="OnJob" IsEnabled="{Binding HasDeployment}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                          ToolTip.Tip="Show the deployment steps">
+                  <Grid ColumnDefinitions="200,*,120" Classes.done="{Binding Finished}">
+                    <TextBlock FontWeight="Medium" VerticalAlignment="Center" Text="{Binding Title}" Classes.dim="{Binding Finished}" />
+                    <StackPanel Grid.Column="1" Spacing="6" Margin="16,0" VerticalAlignment="Center">
+                      <TextBlock Classes="mono" Classes.dim="{Binding !Failed}" Classes.failed="{Binding Failed}" FontSize="12" TextTrimming="CharacterEllipsis" Text="{Binding Detail}" ToolTip.Tip="{Binding Detail}" />
+                      <ProgressBar Classes="ml" Value="{Binding Progress}" IsIndeterminate="{Binding Indeterminate}" IsVisible="{Binding Running}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Classes="mono" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Text="{Binding Trailer}" Classes.dim="{Binding Finished}" />
+                  </Grid>
+                  </Button>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            </ScrollViewer>
+          </StackPanel>
+        </Border>
+
+        <Grid Name="VmTable" Margin="28,0,28,16" RowDefinitions="Auto,*">
+          <c:VmColumns Margin="12,0" Height="28" VerticalAlignment="Top">
+            <Button Grid.Column="0" Classes="colhead" Classes.active="{Binding Headers.Name.IsActive}" Command="{Binding SortCommand}" CommandParameter="Name">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="Name" />
+                <c:StrokeIcon Width="11" Height="11" StrokeThickness="2.4" Data="{StaticResource IconChevronUp}" IsVisible="{Binding Headers.Name.Ascending}" />
+                <c:StrokeIcon Width="11" Height="11" StrokeThickness="2.4" Data="{StaticResource IconChevronDown}" IsVisible="{Binding Headers.Name.Descending}" />
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="1" Classes="colhead" Classes.active="{Binding Headers.State.IsActive}" Command="{Binding SortCommand}" CommandParameter="State">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="State" />
+                <c:StrokeIcon Width="11" Height="11" StrokeThickness="2.4" Data="{StaticResource IconChevronUp}" IsVisible="{Binding Headers.State.Ascending}" />
+                <c:StrokeIcon Width="11" Height="11" StrokeThickness="2.4" Data="{StaticResource IconChevronDown}" IsVisible="{Binding Headers.State.Descending}" />
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="2" Classes="colhead" Classes.active="{Binding Headers.Host.IsActive}" Command="{Binding SortCommand}" CommandParameter="Host">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="Host" />
+                <c:StrokeIcon Width="11" Height="11" StrokeThickness="2.4" Data="{StaticResource IconChevronUp}" IsVisible="{Binding Headers.Host.Ascending}" />
+                <c:StrokeIcon Width="11" Height="11" StrokeThickness="2.4" Data="{StaticResource IconChevronDown}" IsVisible="{Binding Headers.Host.Descending}" />
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="3" Classes="colhead" Classes.active="{Binding Headers.Size.IsActive}" Command="{Binding SortCommand}" CommandParameter="Size">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="Size" />
+                <c:StrokeIcon Width="11" Height="11" StrokeThickness="2.4" Data="{StaticResource IconChevronUp}" IsVisible="{Binding Headers.Size.Ascending}" />
+                <c:StrokeIcon Width="11" Height="11" StrokeThickness="2.4" Data="{StaticResource IconChevronDown}" IsVisible="{Binding Headers.Size.Descending}" />
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="4" Classes="colhead" Classes.active="{Binding Headers.IPv4.IsActive}" Command="{Binding SortCommand}" CommandParameter="IPv4">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="IPv4" />
+                <c:StrokeIcon Width="11" Height="11" StrokeThickness="2.4" Data="{StaticResource IconChevronUp}" IsVisible="{Binding Headers.IPv4.Ascending}" />
+                <c:StrokeIcon Width="11" Height="11" StrokeThickness="2.4" Data="{StaticResource IconChevronDown}" IsVisible="{Binding Headers.IPv4.Descending}" />
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="5" Classes="colhead" Classes.active="{Binding Headers.Identity.IsActive}" Command="{Binding SortCommand}" CommandParameter="Identity">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="Identity" />
+                <c:StrokeIcon Width="11" Height="11" StrokeThickness="2.4" Data="{StaticResource IconChevronUp}" IsVisible="{Binding Headers.Identity.Ascending}" />
+                <c:StrokeIcon Width="11" Height="11" StrokeThickness="2.4" Data="{StaticResource IconChevronDown}" IsVisible="{Binding Headers.Identity.Descending}" />
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="6" Classes="colhead" Classes.active="{Binding Headers.Provisioning.IsActive}" Command="{Binding SortCommand}" CommandParameter="Provisioning">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="Provisioning" />
+                <c:StrokeIcon Width="11" Height="11" StrokeThickness="2.4" Data="{StaticResource IconChevronUp}" IsVisible="{Binding Headers.Provisioning.Ascending}" />
+                <c:StrokeIcon Width="11" Height="11" StrokeThickness="2.4" Data="{StaticResource IconChevronDown}" IsVisible="{Binding Headers.Provisioning.Descending}" />
+              </StackPanel>
+            </Button>
+          </c:VmColumns>
+          <Border Grid.Row="0" BorderBrush="{DynamicResource MlBorder}" BorderThickness="0,0,0,1" />
+          <StackPanel Grid.Row="1" Width="320" Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,80"
+                      IsVisible="{Binding ShowPanel}">
+            <c:StrokeIcon Classes.pulse="{Binding IsRefreshing}" Width="28" Height="28" Data="{StaticResource IconCluster}"
+                          Foreground="{DynamicResource MlTextDim}" HorizontalAlignment="Center" />
+            <TextBlock Classes.pulse="{Binding IsRefreshing}" FontSize="15" FontWeight="Medium" HorizontalAlignment="Center" Text="{Binding LoadingTitle}" />
+            <TextBlock Classes="dim mono" FontSize="12" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Text="{Binding LoadingDetail}" />
+            <Button Classes="ml primary" HorizontalAlignment="Center" Margin="0,4,0,0" Command="{Binding SignInCommand}" IsVisible="{Binding OfferSignIn}">
+              <TextBlock FontSize="13" FontWeight="SemiBold" Text="Sign in" />
+            </Button>
+          </StackPanel>
+          <ListBox Grid.Row="1" Classes="plain" ItemsSource="{Binding Vms}" SelectedItem="{Binding Selected}" IsVisible="{Binding ShowTable}">
+            <ListBox.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="Start" Command="{Binding StartVmCommand}" />
+                <MenuItem Header="Shut down…" Command="{Binding ShutDownVmCommand}" />
+                <MenuItem Header="Restart…" Command="{Binding RestartVmCommand}" />
+                <MenuItem Header="Turn off…" Command="{Binding TurnOffVmCommand}" />
+                <Separator />
+                <MenuItem Header="Copy IP address" Command="{Binding CopyIpCommand}" />
+                <MenuItem Header="Copy mm command" Command="{Binding CopyMmCommand}" />
+                <Separator />
+                <MenuItem Header="Delete…" Command="{Binding DeleteVmCommand}" />
+              </ContextMenu>
+            </ListBox.ContextMenu>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:VmRowViewModel">
+                <Border Height="40" BorderBrush="{DynamicResource MlBorder}" BorderThickness="0,0,0,1">
+                  <c:VmColumns Margin="12,0">
+                    <TextBlock Grid.Column="0" FontWeight="Medium" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <c:StatusDot Width="7" Height="7" Fill="{DynamicResource MlOk}" IsVisible="{Binding IsRunning}" />
+                      <c:StatusDot Width="7" Height="7" Hollow="True" Fill="{DynamicResource MlTextDim}" IsVisible="{Binding !IsRunning}" />
+                      <TextBlock Text="{Binding State}" Classes.dim="{Binding !IsRunning}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Classes="dim" VerticalAlignment="Center" Text="{Binding Host}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="3" Classes="mono" VerticalAlignment="Center" Text="{Binding Size}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="4" Classes="mono" VerticalAlignment="Center" Text="{Binding IPv4}" Classes.dim="{Binding !HasIPv4}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="5" Classes="mono" VerticalAlignment="Center" Text="{Binding Tenant}" Classes.dim="{Binding !HasIdentity}" TextTrimming="CharacterEllipsis" />
+                    <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <c:StrokeIcon Width="13" Height="13" StrokeThickness="2.4" Data="{StaticResource IconCheck}" Foreground="{DynamicResource MlOk}" IsVisible="{Binding IsComplete}" />
+                      <c:StrokeIcon Width="13" Height="13" StrokeThickness="2.4" Data="{StaticResource IconClock}" Foreground="{DynamicResource MlWarn}" IsVisible="{Binding IsPending}" />
+                      <c:StrokeIcon Width="13" Height="13" StrokeThickness="2.4" Data="{StaticResource IconCross}" Foreground="{DynamicResource MlDanger}" IsVisible="{Binding IsFailed}" />
+                      <c:StrokeIcon Width="14" Height="14" StrokeThickness="1.8" Data="{StaticResource IconId}" Foreground="{DynamicResource MlTextDim}" IsVisible="{Binding IsIdentityOnly}" />
+                      <TextBlock Text="{Binding ProvisioningText}" Classes.dim="{Binding !HasProvisioning}" />
+                    </StackPanel>
+                  </c:VmColumns>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </DockPanel>
+
+      <!-- Selected VM -->
+      <Border Grid.Column="2" Width="340" IsVisible="{Binding HasSelection}" Background="{DynamicResource MlSurface}"
+              BorderBrush="{DynamicResource MlBorder}" BorderThickness="1,0,0,0" Padding="22,24">
+        <DockPanel DataContext="{Binding Selected}" x:DataType="vm:VmRowViewModel">
+          <StackPanel DockPanel.Dock="Bottom" Spacing="6">
+            <TextBlock Classes="label" Text="CLI" />
+            <Border Padding="12,10" CornerRadius="{DynamicResource MlRadiusMd}" Background="{DynamicResource MlSurfaceSunk}"
+                    BorderBrush="{DynamicResource MlBorder}" BorderThickness="1">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Classes="mono" FontSize="11.5" Foreground="{DynamicResource MlCoral}" Text="$" />
+                <SelectableTextBlock Classes="mono" FontSize="11.5" Foreground="{DynamicResource MlCode}" Text="{Binding Command}" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <ScrollViewer>
+            <StackPanel Spacing="22">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="h2" Text="{Binding Name}" />
+                  <Button Grid.Column="1" Classes="link quiet" Width="28" Height="28" ToolTip.Tip="Close" AutomationProperties.Name="Close details"
+                          Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).CloseDetailsCommand}">
+                    <c:StrokeIcon Width="14" Height="14" Data="{StaticResource IconCross}" />
+                  </Button>
+                </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:StatusDot Width="7" Height="7" Fill="{DynamicResource MlOk}" IsVisible="{Binding IsRunning}" VerticalAlignment="Center" />
+                  <c:StatusDot Width="7" Height="7" Hollow="True" Fill="{DynamicResource MlTextDim}" IsVisible="{Binding !IsRunning}" VerticalAlignment="Center" />
+                  <TextBlock FontSize="12" Text="{Binding State}" />
+                  <TextBlock Classes="dim" FontSize="12" Text="·" />
+                  <TextBlock Classes="dim" FontSize="12" Text="{Binding Host}" />
+                  <TextBlock Classes="dim" FontSize="12" Text="·" />
+                  <TextBlock Classes="dim mono" FontSize="12" Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).AsOf}" />
+                </StackPanel>
+              </StackPanel>
+
+              <UniformGrid Columns="4" ColumnSpacing="6">
+                <Button Classes="ml tile" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).StartVmCommand}">
+                  <StackPanel Spacing="4" HorizontalAlignment="Center">
+                    <c:StrokeIcon HorizontalAlignment="Center" Data="{StaticResource IconPlay}" />
+                    <TextBlock FontSize="11" Text="Start" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="ml tile" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ShutDownVmCommand}">
+                  <StackPanel Spacing="4" HorizontalAlignment="Center">
+                    <c:StrokeIcon HorizontalAlignment="Center" Data="{StaticResource IconStop}" />
+                    <TextBlock FontSize="11" Text="Shut down" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="ml tile" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RestartVmCommand}">
+                  <StackPanel Spacing="4" HorizontalAlignment="Center">
+                    <c:StrokeIcon HorizontalAlignment="Center" Data="{StaticResource IconRefresh}" />
+                    <TextBlock FontSize="11" Text="Restart" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="ml tile danger" ToolTip.Tip="Shut down the VM before deleting it" ToolTip.ShowOnDisabled="True" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).DeleteVmCommand}">
+                  <StackPanel Spacing="4" HorizontalAlignment="Center">
+                    <c:StrokeIcon HorizontalAlignment="Center" Data="{StaticResource IconTrash}" />
+                    <TextBlock FontSize="11" Text="Delete" />
+                  </StackPanel>
+                </Button>
+              </UniformGrid>
+
+              <StackPanel Spacing="10" IsVisible="{Binding HasProvisioning}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="label" Text="PROVISIONING" />
+                  <Button Grid.Column="1" Classes="link" Content="Finish…" IsVisible="{Binding IsPending}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).FinishVmCommand}" />
+                </Grid>
+                <c:DefinitionList RowDefinitions="Auto,Auto,Auto">
+                  <TextBlock Grid.Row="0" Classes="dt" Text="Status" />
+                  <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                    <c:StrokeIcon Width="13" Height="13" StrokeThickness="2.4" Data="{StaticResource IconClock}" Foreground="{DynamicResource MlWarn}" IsVisible="{Binding IsPending}" />
+                    <c:StrokeIcon Width="13" Height="13" StrokeThickness="2.4" Data="{StaticResource IconCheck}" Foreground="{DynamicResource MlOk}" IsVisible="{Binding IsComplete}" />
+                    <c:StrokeIcon Width="13" Height="13" StrokeThickness="2.4" Data="{StaticResource IconCross}" Foreground="{DynamicResource MlDanger}" IsVisible="{Binding IsFailed}" />
+                      <c:StrokeIcon Width="14" Height="14" StrokeThickness="1.8" Data="{StaticResource IconId}" Foreground="{DynamicResource MlTextDim}" IsVisible="{Binding IsIdentityOnly}" />
+                    <TextBlock Classes="dd" Text="{Binding ProvisioningText}" />
+                  </StackPanel>
+                  <TextBlock Grid.Row="1" Classes="dt" Text="Secrets" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Classes="dd" Text="{Binding Sensitive}" />
+                  <TextBlock Grid.Row="2" Classes="dt" Text="Delivered" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Classes="dd" Text="{Binding Served}" />
+                </c:DefinitionList>
+              </StackPanel>
+
+              <StackPanel Spacing="10" IsVisible="{Binding HasIdentity}">
+                <TextBlock Classes="label" Text="IDENTITY" />
+                <c:DefinitionList RowDefinitions="Auto,Auto,Auto,Auto">
+                  <TextBlock Grid.Row="0" Classes="dt" Text="Tenant" />
+                  <TextBlock Grid.Row="0" Grid.Column="1" Classes="dd mono" Text="{Binding Tenant}" />
+                  <TextBlock Grid.Row="1" Classes="dt" Text="Assigned ID" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Classes="dd mono" Text="{Binding AssignedId}" />
+                  <TextBlock Grid.Row="2" Classes="dt" Text="Tags" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Classes="dd mono" Text="{Binding Tags}" />
+                  <TextBlock Grid.Row="3" Classes="dt" Text="Proof version" />
+                  <TextBlock Grid.Row="3" Grid.Column="1" Classes="dd mono" Text="{Binding Refresher}" />
+                </c:DefinitionList>
+              </StackPanel>
+
+              <StackPanel Spacing="10">
+                <TextBlock Classes="label" Text="CONFIGURATION" />
+                <c:DefinitionList RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                  <TextBlock Grid.Row="0" Classes="dt" Text="Compute" />
+                  <TextBlock Grid.Row="0" Grid.Column="1" Classes="dd" Text="{Binding Compute}" />
+                  <TextBlock Grid.Row="1" Classes="dt" Text="Disk" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Classes="dd" Text="{Binding Disk}" />
+                  <TextBlock Grid.Row="2" Classes="dt" Text="Network" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Classes="dd" Text="{Binding Network}" />
+                  <TextBlock Grid.Row="3" Classes="dt" Text="IPv4" />
+                  <TextBlock Grid.Row="3" Grid.Column="1" Classes="dd mono" Text="{Binding IPv4}" />
+                  <TextBlock Grid.Row="4" Classes="dt" Text="Generation" />
+                  <TextBlock Grid.Row="4" Grid.Column="1" Classes="dd" Text="{Binding Generation}" />
+                </c:DefinitionList>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <c:ActivityBar Grid.Row="1" Classes.on="{Binding IsRefreshing}" VerticalAlignment="Top" AutomationProperties.Name="Refreshing hosts" />
+  </Grid>
+</Window>

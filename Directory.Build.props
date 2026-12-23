@@ -1,0 +1,19 @@
+<Project>
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <Product>Makerland Manager</Product>
+    <Company>Makerland</Company>
+    <Copyright>Copyright © Charles Pickering</Copyright>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
+    <!-- What releases are published for, so the lock files cover those restores too. -->
+    <RuntimeIdentifiers>win-x64;osx-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)build\Version.targets" />
+
+</Project>

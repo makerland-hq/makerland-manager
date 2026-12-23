@@ -1,0 +1,432 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:MakerlandManager.App.Controls"
+        xmlns:p="using:MakerlandManager.App.Platform">
+
+  <Style Selector="ScrollViewer">
+    <Setter Property="p:ElasticScroll.IsEnabled" Value="True" />
+  </Style>
+
+  <Style Selector="TextBlock">
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <!-- Skia draws the macOS system font at its display optical size, which is too tight at text sizes. -->
+  <Style Selector="Window">
+    <Setter Property="TextElement.LetterSpacing">
+      <OnPlatform x:TypeArguments="x:Double" Default="0" macOS="0.3" />
+    </Setter>
+  </Style>
+  <Style Selector="TextBlock.dim">
+    <Setter Property="Foreground" Value="{DynamicResource MlTextDim}" />
+  </Style>
+  <Style Selector="TextBlock.mono, SelectableTextBlock.mono">
+    <Setter Property="FontFamily" Value="{DynamicResource MlMono}" />
+    <Setter Property="LetterSpacing" Value="0" />
+    <Setter Property="FontSize" Value="12.5" />
+  </Style>
+  <Style Selector="TextBlock.label">
+    <Setter Property="FontFamily" Value="{DynamicResource MlMono}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="LetterSpacing" Value="0.66" />
+    <Setter Property="Foreground" Value="{DynamicResource MlTextDim}" />
+  </Style>
+  <Style Selector="TextBlock.display">
+    <Setter Property="FontFamily" Value="{DynamicResource MlDisplay}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.h1">
+    <Setter Property="FontFamily" Value="{DynamicResource MlDisplay}" />
+    <Setter Property="FontSize" Value="24" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="-0.6" />
+  </Style>
+  <Style Selector="TextBlock.h2">
+    <Setter Property="FontFamily" Value="{DynamicResource MlDisplay}" />
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="-0.4" />
+  </Style>
+
+  <Style Selector="c|StrokeIcon">
+    <Setter Property="Width" Value="15" />
+    <Setter Property="Height" Value="15" />
+  </Style>
+
+  <Style Selector="Button.ml">
+    <Setter Property="Height" Value="30" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+    <Setter Property="Background" Value="{DynamicResource MlSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource MlRadiusMd}" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.ml:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MlHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlBorderStrong}" />
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+  <Style Selector="Button.ml:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MlChipActiveBg}" />
+  </Style>
+  <Style Selector="Button.ml:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MlSurfaceSunk}" />
+    <Setter Property="Foreground" Value="{DynamicResource MlTextFaint}" />
+  </Style>
+  <Style Selector="Button.ml.strong">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlBorderStrong}" />
+  </Style>
+  <Style Selector="Button.ml.pill">
+    <Setter Property="CornerRadius" Value="{DynamicResource MlRadiusPill}" />
+  </Style>
+
+  <Style Selector="Button.ml.primary">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Background" Value="{DynamicResource MlCoral}" />
+    <Setter Property="Foreground" Value="{DynamicResource MlOnCoral}" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Button.ml.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MlCoralSoft}" />
+    <Setter Property="Foreground" Value="{DynamicResource MlOnCoral}" />
+  </Style>
+
+  <Style Selector="Button.ml.primary.danger">
+    <Setter Property="Background" Value="{DynamicResource MlDanger}" />
+  </Style>
+  <Style Selector="Button.ml.primary.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MlDanger}" />
+  </Style>
+  <Style Selector="Button.ml.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MlChipActiveBg}" />
+    <Setter Property="Foreground" Value="{DynamicResource MlTextFaint}" />
+  </Style>
+
+  <Style Selector="Button.ml.tile">
+    <Setter Property="Height" Value="52" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource MlSurfaceSunk}" />
+  </Style>
+  <Style Selector="Button.ml.tile.danger">
+    <Setter Property="Foreground" Value="{DynamicResource MlDanger}" />
+  </Style>
+
+  <Style Selector="Button.job">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="6,4" />
+    <Setter Property="Margin" Value="-6,-4" />
+    <Setter Property="CornerRadius" Value="{DynamicResource MlRadiusMd}" />
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+  <Style Selector="Button.job:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MlSurface}" />
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+  <Style Selector="Button.job:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+
+  <Style Selector="Button.link">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource MlCoral}" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource MlCoralSoft}" />
+  </Style>
+  <Style Selector="Button.link:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource MlTextDim}" />
+  </Style>
+  <Style Selector="Button.link.quiet">
+    <Setter Property="Foreground" Value="{DynamicResource MlTextDim}" />
+  </Style>
+  <Style Selector="Button.link.quiet:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+
+  <Style Selector="RadioButton.chip">
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="chip" Height="{TemplateBinding Height}" Padding="{TemplateBinding Padding}"
+                CornerRadius="{DynamicResource MlRadiusPill}" BorderThickness="1"
+                BorderBrush="{DynamicResource MlBorder}" Background="Transparent">
+          <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" VerticalAlignment="Center"
+                            Foreground="{DynamicResource MlTextDim}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="RadioButton.chip:pointerover /template/ Border#chip">
+    <Setter Property="BorderBrush" Value="{DynamicResource MlBorderStrong}" />
+  </Style>
+  <Style Selector="RadioButton.chip:checked /template/ Border#chip">
+    <Setter Property="Background" Value="{DynamicResource MlChipActiveBg}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlChipActiveBorder}" />
+  </Style>
+  <Style Selector="RadioButton.chip:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+
+  <Style Selector="ListBox.plain">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox.plain > ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="row" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+          <ContentPresenter Name="content" Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalContentAlignment="Stretch" Padding="{TemplateBinding Padding}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ListBox.plain > ListBoxItem:pointerover /template/ Border#row">
+    <Setter Property="Background" Value="{DynamicResource MlHover}" />
+  </Style>
+  <Style Selector="ListBox.plain > ListBoxItem:selected /template/ Border#row">
+    <Setter Property="Background" Value="{DynamicResource MlHover}" />
+  </Style>
+  <Style Selector="ListBox.nav > ListBoxItem">
+    <Setter Property="CornerRadius" Value="{DynamicResource MlRadiusSm}" />
+  </Style>
+
+  <Style Selector="ProgressBar.ml">
+    <Setter Property="Height" Value="4" />
+    <Setter Property="MinHeight" Value="4" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Background" Value="{DynamicResource MlBorder}" />
+    <Setter Property="Foreground" Value="{DynamicResource MlCoral}" />
+  </Style>
+
+  <Style Selector="c|ActivityBar">
+    <Setter Property="Height" Value="2" />
+    <Setter Property="Fill" Value="{DynamicResource MlCoral}" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="c|ActivityBar.on">
+    <Setter Property="IsVisible" Value="True" />
+    <Style.Animations>
+      <Animation Duration="0:0:1.4" IterationCount="Infinite" Easing="SineEaseInOut">
+        <KeyFrame Cue="0%">
+          <Setter Property="Phase" Value="0" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Phase" Value="1" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <Style Selector="Arc.spinner">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="SweepAngle" Value="270" />
+    <Setter Property="Stroke" Value="{DynamicResource MlCoral}" />
+    <Setter Property="StrokeThickness" Value="2" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="Arc.spinner.on">
+    <Setter Property="IsVisible" Value="True" />
+    <Style.Animations>
+      <Animation Duration="0:0:0.9" IterationCount="Infinite">
+        <KeyFrame Cue="0%">
+          <Setter Property="RotateTransform.Angle" Value="0" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="RotateTransform.Angle" Value="360" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <Style Selector="TextBox.search">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBox.search:focus /template/ Border#PART_BorderElement, TextBox.search:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.failed">
+    <Setter Property="Foreground" Value="{DynamicResource MlDanger}" />
+  </Style>
+  <Style Selector="TextBlock.label.offline">
+    <Setter Property="Foreground" Value="{DynamicResource MlWarn}" />
+  </Style>
+
+  <Style Selector="Button.nav">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource MlRadiusSm}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+  <Style Selector="FlyoutPresenter.ml">
+    <Setter Property="Background" Value="{DynamicResource MlSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource MlRadiusMd}" />
+    <Setter Property="Padding" Value="16" />
+    <Setter Property="MaxWidth" Value="420" />
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+
+  <Style Selector="Border.banner">
+    <Setter Property="Padding" Value="12,9" />
+    <Setter Property="CornerRadius" Value="{DynamicResource MlRadiusSm}" />
+    <Setter Property="Background" Value="{DynamicResource MlWarnBg}" />
+  </Style>
+  <Style Selector="Border.banner c|StrokeIcon">
+    <Setter Property="Foreground" Value="{DynamicResource MlWarn}" />
+  </Style>
+  <Style Selector="Border.banner.error">
+    <Setter Property="Background" Value="{DynamicResource MlDangerBg}" />
+  </Style>
+  <Style Selector="Border.banner.error c|StrokeIcon">
+    <Setter Property="Foreground" Value="{DynamicResource MlDanger}" />
+  </Style>
+
+  <Style Selector="Button.colhead">
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.colhead /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource MlTextDim}" />
+  </Style>
+  <Style Selector="Button.colhead:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.colhead.active /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+  <Style Selector="Button.colhead c|StrokeIcon">
+    <Setter Property="Foreground" Value="{DynamicResource MlTextDim}" />
+  </Style>
+
+  <Style Selector="Button.brand">
+    <Setter Property="Height" Value="40" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource MlRadiusSm}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.brand /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+  <Style Selector="Button.brand:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MlHover}" />
+  </Style>
+  <Style Selector="Button.brand TextBlock.home">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="Button.brand:pointerover TextBlock.home">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="Button.brand:pointerover TextBlock.title">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <Style Selector="Button.nav.node">
+    <Setter Property="Height" Value="30" />
+    <Setter Property="Padding" Value="32,0,8,0" />
+  </Style>
+  <Style Selector="Button.nav /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+  <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MlHover}" />
+  </Style>
+  <Style Selector="Button.nav.selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MlHover}" />
+  </Style>
+  <Style Selector="Button.nav.selected TextBlock.dim">
+    <Setter Property="Foreground" Value="{DynamicResource MlText}" />
+  </Style>
+
+  <!-- Keeps its place while a loading placeholder covers it. -->
+  <Style Selector="ListBox.concealed">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="IsEnabled" Value="False" />
+  </Style>
+
+  <Style Selector=":is(Control).pulse">
+    <Style.Animations>
+      <Animation Duration="0:0:1.6" IterationCount="Infinite">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="1" />
+        </KeyFrame>
+        <KeyFrame Cue="50%">
+          <Setter Property="Opacity" Value="0.35" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <Style Selector="c|DefinitionList > TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="c|DefinitionList > TextBlock.dt">
+    <Setter Property="Foreground" Value="{DynamicResource MlTextDim}" />
+  </Style>
+  <Style Selector="c|DefinitionList TextBlock.dd.mono">
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="c|DefinitionList TextBlock.dd">
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+</Styles>

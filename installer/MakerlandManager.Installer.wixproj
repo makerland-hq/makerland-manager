@@ -1,0 +1,24 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <!-- The app and mm share one folder, and with it one copy of .NET and PowerShell. Builds on Windows only. -->
+  <PropertyGroup>
+    <OutputName>makerland-manager</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <!-- ICE61 flags AllowSameVersionUpgrades (build/Version.targets); ICE43 and ICE57 take the Start menu shortcut for a per-user one. -->
+    <SuppressIces>ICE43;ICE57;ICE61</SuppressIces>
+  </PropertyGroup>
+
+  <Target Name="PublishPayload" DependsOnTargets="MmVersion" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <PayloadDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'payload'))</PayloadDir>
+      <PublishArguments>-c $(Configuration) -r win-x64 --self-contained -p:DebugType=none -p:MmVersion=$(MmVersion) -p:MmCommit=$(MmCommit) -p:MmCommitsSinceTag=$(MmCommitsSinceTag) -o &quot;$(PayloadDir.TrimEnd('\'))&quot;</PublishArguments>
+    </PropertyGroup>
+    <RemoveDir Directories="$(PayloadDir)" />
+    <Exec Command="dotnet publish &quot;$(MSBuildProjectDirectory)\..\src\MakerlandManager.App&quot; $(PublishArguments)" />
+    <Exec Command="dotnet publish &quot;$(MSBuildProjectDirectory)\..\src\MakerlandManager.Cli&quot; $(PublishArguments)" />
+    <PropertyGroup>
+      <DefineConstants>$(DefineConstants);ProductVersion=$(MmMsiVersion);PayloadDir=$(PayloadDir)</DefineConstants>
+    </PropertyGroup>
+  </Target>
+
+</Project>

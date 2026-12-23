@@ -1,0 +1,90 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:MakerlandManager.App.ViewModels"
+        xmlns:c="using:MakerlandManager.App.Controls"
+        x:Class="MakerlandManager.App.Views.SettingsWindow"
+        x:DataType="vm:SettingsViewModel"
+        Icon="avares://Makerland Manager/Assets/AppIcon.ico"
+        Title="Settings"
+        Width="860" Height="720" MinWidth="820" MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource MlSurface}"
+        Foreground="{DynamicResource MlText}"
+        FontFamily="{DynamicResource MlSans}">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource MlBorder}" BorderThickness="0,1,0,0" Padding="32,16">
+      <Grid ColumnDefinitions="Auto,*">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Button Classes="ml primary" Height="34" Content="Save" Command="{Binding SaveCommand}" />
+          <Button Classes="ml strong" Height="34" Content="Cancel" Click="OnCancel" IsCancel="True" />
+        </StackPanel>
+        <SelectableTextBlock Grid.Column="1" Classes="mono" FontSize="11" Foreground="{DynamicResource MlTextDim}" Margin="16,0,0,0"
+                             TextWrapping="Wrap" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding Path}" />
+      </Grid>
+    </Border>
+    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="32,16,32,0">
+      <Border Classes="banner warn" IsVisible="{Binding IsUnreadable}">
+        <TextBlock TextWrapping="Wrap" Text="{Binding Unreadable}" />
+      </Border>
+      <Border Classes="banner danger" IsVisible="{Binding HasCommandError}">
+        <TextBlock TextWrapping="Wrap" Text="{Binding CommandError}" />
+      </Border>
+    </StackPanel>
+    <ScrollViewer>
+      <StackPanel Spacing="30" Margin="32,12,32,32">
+        <c:FormSection Header="Hosts">
+          <StackPanel Spacing="14">
+            <c:FormField Header="Hyper-V hosts" Hint="Enter one host name per line. For a cluster, one host is enough because the others are found automatically.">
+              <TextBox Classes="field mono area" AcceptsReturn="True" MinHeight="110" Text="{Binding Hosts}" PlaceholderText="hv01.example.com" />
+            </c:FormField>
+          </StackPanel>
+        </c:FormSection>
+        <c:FormSection Header="SSH">
+          <StackPanel Spacing="14">
+            <c:FormField Header="User">
+              <TextBox Classes="field mono" Text="{Binding SshUser}" PlaceholderText="{Binding UserPlaceholder}" />
+            </c:FormField>
+            <c:FormField Header="Sign-in command" Hint="This command gets your SSH certificate. It has no terminal, so it can't prompt you for input.">
+              <TextBox Classes="field mono" Text="{Binding SignInCommand}" PlaceholderText="step ssh login me@example.com --provisioner sso" />
+            </c:FormField>
+          </StackPanel>
+        </c:FormSection>
+        <c:FormSection Header="Image libraries">
+          <c:FormSection.Aside>
+            <Button Classes="link" Content="Add" Command="{Binding AddLibraryCommand}" />
+          </c:FormSection.Aside>
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="160,*,180,60" ColumnSpacing="8">
+              <TextBlock Classes="dim" FontSize="12" Text="Name" />
+              <TextBlock Grid.Column="1" Classes="dim" FontSize="12" Text="Folder on the host" />
+              <TextBlock Grid.Column="2" Classes="dim" FontSize="12" Text="Host or cluster" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Libraries}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="8" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LibraryRow">
+                  <Grid ColumnDefinitions="160,*,180,60" ColumnSpacing="8">
+                    <TextBox Classes="field" Text="{Binding Name}" />
+                    <TextBox Grid.Column="1" Classes="field mono" Text="{Binding Path}" />
+                    <TextBox Grid.Column="2" Classes="field" Text="{Binding ReadableFrom}" />
+                    <Button Grid.Column="3" Classes="link quiet" Content="Remove" VerticalAlignment="Center" CommandParameter="{Binding}"
+                            Command="{Binding $parent[Window].((vm:SettingsViewModel)DataContext).RemoveLibraryCommand}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </c:FormSection>
+        <c:FormSection Header="Appearance">
+          <c:FormField Header="Theme">
+            <ComboBox Classes="field" ItemsSource="{x:Static vm:SettingsViewModel.Themes}" SelectedItem="{Binding Theme}" />
+          </c:FormField>
+        </c:FormSection>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

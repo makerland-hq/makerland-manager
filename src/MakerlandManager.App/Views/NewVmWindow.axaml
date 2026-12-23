@@ -1,0 +1,716 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
+        xmlns:p="using:MakerlandManager.App.Platform"
+        xmlns:vm="using:MakerlandManager.App.ViewModels"
+        xmlns:c="using:MakerlandManager.App.Controls"
+        xmlns:core="using:MakerlandManager.Core.Inventory"
+        xmlns:dep="using:MakerlandManager.Core.Deployment"
+        x:Class="MakerlandManager.App.Views.NewVmWindow"
+        x:DataType="vm:NewVmViewModel"
+        Icon="avares://Makerland Manager/Assets/AppIcon.ico"
+        Title="{Binding Title}"
+        Width="1000" Height="880" MinWidth="820" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource MlSurface}"
+        Foreground="{DynamicResource MlText}"
+        FontFamily="{DynamicResource MlSans}"
+        ExtendClientAreaToDecorationsHint="True">
+
+  <DockPanel>
+    <!-- Header -->
+    <Border DockPanel.Dock="Top" Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar" p:WindowChrome.BelowTitleBar="True">
+    <StackPanel Spacing="16" Margin="32,0">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="dim" FontSize="12" Text="{Binding Breadcrumb}" />
+          <TextBlock Classes="display" FontSize="22" LetterSpacing="-0.55" Text="{Binding Title}" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="link" Content="Open vm.yaml…" Click="OnOpenSpec" VerticalAlignment="Bottom" Margin="0,0,0,4"
+                IsVisible="{Binding IsWizard}" chrome:WindowDecorationProperties.ElementRole="User" />
+      </Grid>
+      <Border BorderBrush="{DynamicResource MlBorder}" BorderThickness="0,0,0,1" IsVisible="{Binding IsWizard}" chrome:WindowDecorationProperties.ElementRole="User">
+        <StackPanel Orientation="Horizontal" Spacing="26">
+          <RadioButton Classes="tab" GroupName="page" Content="Basics" IsChecked="{Binding OnBasics}" />
+          <RadioButton Classes="tab" GroupName="page" Content="Hardware" IsChecked="{Binding OnHardware}" />
+          <RadioButton Classes="tab" GroupName="page" Content="Networking" IsChecked="{Binding OnNetworking}" />
+          <RadioButton Classes="tab" GroupName="page" Content="Identity" IsChecked="{Binding OnIdentity}" />
+          <RadioButton Classes="tab" GroupName="page" Content="Provisioning" IsChecked="{Binding OnProvisioning}" />
+          <RadioButton Classes="tab" GroupName="page" Content="Review + create" IsChecked="{Binding OnReview}" />
+        </StackPanel>
+      </Border>
+      <Border BorderBrush="{DynamicResource MlBorder}" BorderThickness="0,0,0,1" IsVisible="{Binding IsDeploy}" Height="1" />
+    </StackPanel>
+    </Border>
+
+    <!-- Footer -->
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource MlBorder}" BorderThickness="0,1,0,0" Padding="32,16">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsWizard}">
+          <Button Classes="ml primary" Height="34" Content="Review + create" Command="{Binding ReviewCommand}" IsVisible="{Binding !OnReview}" />
+          <Button Classes="ml primary" Height="34" Content="Create" Command="{Binding CreateCommand}" IsVisible="{Binding OnReview}" />
+          <Button Classes="ml strong" Height="34" Content="Previous" Command="{Binding PreviousCommand}" IsVisible="{Binding HasPrevious}" />
+          <Button Classes="ml strong" Height="34" Command="{Binding NextCommand}" IsVisible="{Binding HasNext}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="{Binding NextLabel}" />
+              <TextBlock Text="›" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" IsVisible="{Binding OnReview}">
+          <Button Classes="ml strong" Height="34" Content="Copy mm command" Click="OnCopyCommand" />
+          <Button Classes="ml strong" Height="34" Content="Save as vm.yaml" Click="OnSaveSpec" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsDeploy}">
+          <Button Classes="ml primary" Height="34" Content="Go to VM" Click="OnGoToVm" IsVisible="{Binding DeployComplete}" />
+          <Button Classes="ml strong" Height="34" Content="Create another" Command="{Binding CreateAnotherCommand}" IsVisible="{Binding DeployComplete}" />
+          <Button Classes="ml primary" Height="34" Content="Back to form" Command="{Binding BackToFormCommand}" IsVisible="{Binding DeployFailed}" />
+          <Button Classes="ml strong" Height="34" Content="Stop" Command="{Binding CancelCommand}" IsVisible="{Binding DeployLive}"
+                  ToolTip.Tip="Anything already created will be kept" />
+          <Button Classes="ml strong" Height="34" Content="Close" Click="OnClose" />
+        </StackPanel>
+        <TextBlock Grid.Column="2" Classes="dim" FontSize="12" VerticalAlignment="Center" IsVisible="{Binding DeployLive}"
+                   Text="You can close this window. The deployment will continue in Jobs." />
+      </Grid>
+    </Border>
+
+    <Border DockPanel.Dock="Top" Classes="banner danger" Margin="32,12,32,0" IsVisible="{Binding HasCommandError}">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+        <c:StrokeIcon Width="15" Height="15" StrokeThickness="2.4" Data="{StaticResource IconCross}" Foreground="{DynamicResource MlDanger}" />
+        <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding CommandError, StringFormat='Something went wrong: {0}'}" />
+      </Grid>
+    </Border>
+
+    <ScrollViewer Name="Scroller">
+      <Panel Margin="32,26,32,32">
+
+        <!-- Basics -->
+        <StackPanel Spacing="30" IsVisible="{Binding OnBasics}">
+          <Border Classes="banner danger" IsVisible="{Binding HasLoadError}">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+              <c:StrokeIcon Width="15" Height="15" StrokeThickness="2.4" Data="{StaticResource IconCross}" Foreground="{DynamicResource MlDanger}" />
+              <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding LoadError}" />
+              <Button Grid.Column="2" Classes="link" Content="Try again" Command="{Binding RetryCommand}" />
+            </Grid>
+          </Border>
+          <c:FormSection Header="Placement">
+            <StackPanel Spacing="14">
+              <c:FormField Header="Deploy to" Required="True">
+                <StackPanel Orientation="Horizontal" Spacing="22" Height="34">
+                  <RadioButton Classes="option" GroupName="targetkind" Content="Cluster" IsChecked="{Binding TargetIsCluster}" />
+                  <RadioButton Classes="option" GroupName="targetkind" Content="Host" IsChecked="{Binding TargetIsHost}" />
+                </StackPanel>
+              </c:FormField>
+              <c:FormField Header="{Binding TargetHeader}" Required="True" Error="{Binding TargetError}">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <ComboBox Classes="field" MinWidth="320" ItemsSource="{Binding Targets}" SelectedItem="{Binding Target}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="core:PlacementTarget">
+                        <TextBlock Text="{Binding Name}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <Arc Classes="spinner" Classes.on="{Binding IsLoading}" VerticalAlignment="Center" AutomationProperties.Name="Loading" />
+                </StackPanel>
+              </c:FormField>
+              <c:FormField Header="Customize Scheduling Policy" IsVisible="{Binding IsClusterTarget}" Error="{Binding AffinityError}">
+                <StackPanel Spacing="10">
+                  <ToggleSwitch Classes="ml" IsChecked="{Binding CustomizeScheduling}" AutomationProperties.Name="Customize Scheduling Policy" />
+                  <Border Classes="well" Width="520" IsVisible="{Binding CustomizeScheduling}">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                      <StackPanel Spacing="6">
+                        <TextBlock FontWeight="Medium" Text="Allowed Hosts" />
+                        <Button Classes="select" AutomationProperties.Name="Allowed Hosts" AutomationProperties.HelpText="{Binding AllowedSummary}">
+                          <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft" VerticalOffset="4" FlyoutPresenterClasses="menu">
+                              <ItemsControl Width="226" ItemsSource="{Binding AllowedHosts}">
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:HostChoice">
+                                    <CheckBox Classes="menu" Content="{Binding Name}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsEnabled}" />
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                            </Flyout>
+                          </Button.Flyout>
+                          <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock VerticalAlignment="Center" Text="{Binding AllowedSummary}" />
+                            <c:StrokeIcon Grid.Column="1" Width="14" Height="14" Data="{StaticResource IconChevronDown}" Foreground="{DynamicResource MlTextDim}" />
+                          </Grid>
+                        </Button>
+                        <TextBlock Classes="dim" FontSize="12" TextWrapping="Wrap" Text="{Binding AllowedHint}" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Spacing="6">
+                        <TextBlock FontWeight="Medium" Text="Preferred Hosts" />
+                        <Button Classes="select" AutomationProperties.Name="Preferred Hosts" AutomationProperties.HelpText="{Binding PreferredSummary}">
+                          <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft" VerticalOffset="4" FlyoutPresenterClasses="menu">
+                              <ItemsControl Width="226" ItemsSource="{Binding PreferredHosts}">
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:HostChoice">
+                                    <CheckBox Classes="menu" Content="{Binding Name}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsEnabled}" />
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                            </Flyout>
+                          </Button.Flyout>
+                          <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock VerticalAlignment="Center" Text="{Binding PreferredSummary}" />
+                            <c:StrokeIcon Grid.Column="1" Width="14" Height="14" Data="{StaticResource IconChevronDown}" Foreground="{DynamicResource MlTextDim}" />
+                          </Grid>
+                        </Button>
+                        <TextBlock Classes="dim" FontSize="12" TextWrapping="Wrap" Text="{Binding PreferredHint}" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </StackPanel>
+              </c:FormField>
+              <c:FormField Header="VM home" Required="True" Hint="{Binding FolderHint}" Error="{Binding HomeError}">
+                <ComboBox Classes="field mono" Width="520" IsEditable="True" ItemsSource="{Binding VmHomes}" Text="{Binding Spec.VmHome, Mode=TwoWay}" />
+              </c:FormField>
+            </StackPanel>
+          </c:FormSection>
+
+          <c:FormSection Header="Image">
+            <c:FormSection.Aside>
+              <Button Classes="link" Content="Refresh" Command="{Binding RefreshImagesCommand}" />
+            </c:FormSection.Aside>
+            <StackPanel Spacing="14">
+              <c:FormField Header="Library" Required="True" Error="{Binding LibraryError}">
+                <ComboBox Classes="field" ItemsSource="{Binding Libraries}" SelectedItem="{Binding Library}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="core:ImageLibrary">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="{Binding Name}" />
+                        <TextBlock Classes="dim" Text="—" />
+                        <TextBlock Classes="dim mono" Text="{Binding Path}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </c:FormField>
+              <Grid ColumnDefinitions="200,*" ColumnSpacing="20">
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0" VerticalAlignment="Top">
+                  <TextBlock FontWeight="Medium" Text="Image" />
+                  <TextBlock Text=" *" Foreground="{DynamicResource MlCoral}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="6">
+                  <Border Classes="table">
+                    <StackPanel>
+                      <Border Classes="tablehead">
+                        <Grid ColumnDefinitions="*,90,90,90,90">
+                          <TextBlock Text="Image" />
+                          <TextBlock Grid.Column="1" Text="Version" />
+                          <TextBlock Grid.Column="2" Text="OS" />
+                          <TextBlock Grid.Column="3" Text="Size" />
+                          <TextBlock Grid.Column="4" Text="Modified" />
+                        </Grid>
+                      </Border>
+                      <Panel>
+                        <ListBox Classes="plain" AutoScrollToSelectedItem="False" ItemsSource="{Binding Images}" SelectedItem="{Binding Image}"
+                                 Classes.concealed="{Binding IsLoadingImages}">
+                          <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ImageRow">
+                              <Border Height="40" Padding="12,0" BorderBrush="{DynamicResource MlBorder}" BorderThickness="0,0,0,1">
+                                <Grid ColumnDefinitions="*,90,90,90,90" VerticalAlignment="Center" ToolTip.Tip="{Binding FileName}">
+                                  <TextBlock Classes="mono" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                  <TextBlock Grid.Column="1" Classes="mono dim" Text="{Binding Version}" />
+                                  <TextBlock Grid.Column="2" Text="{Binding Os}" />
+                                  <TextBlock Grid.Column="3" Classes="mono dim" Text="{Binding Size}" />
+                                  <TextBlock Grid.Column="4" Classes="dim" Text="{Binding Modified}" />
+                                </Grid>
+                              </Border>
+                            </DataTemplate>
+                          </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel Height="140" Spacing="12" VerticalAlignment="Top" IsVisible="{Binding IsLoadingImages}">
+                          <c:StrokeIcon Classes.pulse="{Binding IsLoadingImages}" Width="28" Height="28" Margin="0,38,0,0" Data="{StaticResource IconLibrary}"
+                                        Foreground="{DynamicResource MlTextDim}" HorizontalAlignment="Center" />
+                          <TextBlock Classes.pulse="{Binding IsLoadingImages}" FontSize="15" FontWeight="Medium" HorizontalAlignment="Center" Text="Loading images" />
+                        </StackPanel>
+                      </Panel>
+                    </StackPanel>
+                  </Border>
+                  <TextBlock FontSize="12" Foreground="{DynamicResource MlDanger}" Text="{Binding ImageError}"
+                             IsVisible="{Binding ImageError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </c:FormSection>
+          <c:FormSection Header="Instance">
+            <StackPanel Spacing="14">
+              <c:FormField Header="VM name" Required="True" Error="{Binding NameError}">
+                <TextBox Classes="field mono" Text="{Binding Spec.Name}" />
+              </c:FormField>
+              <c:FormField Header="Guest hostname" Error="{Binding HostnameError}">
+                <TextBox Classes="field mono" Text="{Binding Spec.Hostname}" PlaceholderText="{Binding Spec.Name}" />
+              </c:FormField>
+              <c:FormField Header="OS type" Required="True">
+                <StackPanel Orientation="Horizontal" Spacing="22" Height="34">
+                  <RadioButton Classes="option" GroupName="os" Content="Linux" IsChecked="{Binding IsLinux}" />
+                  <RadioButton Classes="option" GroupName="os" Content="Windows" IsChecked="{Binding IsWindows}" />
+                </StackPanel>
+              </c:FormField>
+            </StackPanel>
+          </c:FormSection>
+
+        </StackPanel>
+
+        <!-- Hardware -->
+        <StackPanel Spacing="30" IsVisible="{Binding OnHardware}">
+          <c:FormSection Header="Compute">
+            <StackPanel Spacing="14">
+              <c:FormField Header="CPU cores" Required="True" Error="{Binding ProcessorError}">
+                <TextBox Classes="field mono narrow" HorizontalAlignment="Left" Text="{Binding Spec.ProcessorCount}" />
+              </c:FormField>
+              <c:FormField Header="Memory (GB)" Required="True" Error="{Binding MemoryError}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBox Classes="field mono narrow" Text="{Binding Spec.MemoryGb}" />
+                  <TextBlock Classes="dim mono" VerticalAlignment="Center" Text="{Binding MemoryMb}" />
+                </StackPanel>
+              </c:FormField>
+              <c:FormField Error="{Binding MemoryReadError}">
+                <Border Classes="well" Width="520" MinHeight="96">
+                  <Panel>
+                    <StackPanel Spacing="10" IsVisible="{Binding !IsFindingHosts}">
+                      <Panel>
+                      <TextBlock FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource MlWarn}" Text="{Binding MemoryShort}" />
+                      <StackPanel Orientation="Horizontal" Spacing="10" Height="18">
+                        <TextBlock FontWeight="Medium" VerticalAlignment="Center" Text="Host memory" />
+                        <TextBlock Classes="dim" FontSize="12" VerticalAlignment="Center" Text="{Binding MemoryAge}"
+                                   IsVisible="{Binding MemoryAge, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <Button Classes="link" FontSize="12" VerticalAlignment="Center" Content="Refresh" Command="{Binding RefreshMemoryCommand}" />
+                        <Arc Classes="spinner" Classes.on="{Binding IsReadingMemory}" Width="14" Height="14" VerticalAlignment="Center" AutomationProperties.Name="Loading" />
+                      </StackPanel>
+                      </Panel>
+                      <ItemsControl ItemsSource="{Binding HostMemory}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:HostMemoryRow">
+                            <Grid Height="28" ColumnDefinitions="110,*,130" ColumnSpacing="14">
+                              <TextBlock VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                              <ProgressBar Grid.Column="1" Classes="ml" Classes.pulse="{Binding IsWaiting}" MinWidth="0" VerticalAlignment="Center" Value="{Binding UsedPercent}"
+                                           AutomationProperties.Name="{Binding Name, StringFormat='Memory used on {0}'}" />
+                              <TextBlock Grid.Column="2" Classes="dim mono" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" Text="{Binding Free}" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                    <StackPanel Spacing="8" VerticalAlignment="Center" IsVisible="{Binding IsFindingHosts}">
+                      <c:StrokeIcon Classes.pulse="{Binding IsFindingHosts}" Width="24" Height="24" Data="{StaticResource IconHost}" Foreground="{DynamicResource MlTextDim}" HorizontalAlignment="Center" />
+                      <TextBlock Classes.pulse="{Binding IsFindingHosts}" FontWeight="Medium" HorizontalAlignment="Center" Text="Loading host memory" />
+                    </StackPanel>
+                  </Panel>
+                </Border>
+              </c:FormField>
+            </StackPanel>
+          </c:FormSection>
+          <c:FormSection Header="Firmware">
+            <StackPanel Spacing="14">
+              <c:FormField Header="Generation">
+                <TextBlock VerticalAlignment="Center" Text="2" />
+              </c:FormField>
+              <c:FormField Header="Secure Boot">
+                <CheckBox Content="Enable Secure Boot" IsChecked="{Binding Spec.SecureBoot}" />
+              </c:FormField>
+              <c:FormField Header="Template" Hint="{Binding SecureBootHint}" Error="{Binding SecureBootError}" IsEnabled="{Binding Spec.SecureBoot}">
+                <ComboBox Classes="field" ItemsSource="{Binding SecureBootTemplates}" SelectedItem="{Binding Spec.SecureBootTemplate}" />
+              </c:FormField>
+            </StackPanel>
+          </c:FormSection>
+        </StackPanel>
+
+        <!-- Networking -->
+        <StackPanel Spacing="30" IsVisible="{Binding OnNetworking}">
+          <c:FormSection Header="Adapter">
+            <StackPanel Spacing="14">
+              <c:FormField Header="Virtual switch" Required="True" Hint="{Binding SwitchHint}" Error="{Binding SwitchError}">
+                <ComboBox Classes="field" ItemsSource="{Binding Switches}" SelectedItem="{Binding Spec.VirtualSwitch}" />
+              </c:FormField>
+              <c:FormField Header="VLAN" Error="{Binding VlanError}">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <CheckBox Content="Access VLAN ID" IsChecked="{Binding UseVlan}" />
+                  <TextBox Classes="field mono narrow" Text="{Binding Spec.VlanId}" IsEnabled="{Binding UseVlan}" />
+                </StackPanel>
+              </c:FormField>
+              <c:FormField Header="MAC address" Hint="{Binding MacHint}" Error="{Binding MacError}">
+                <StackPanel Spacing="8">
+                  <CheckBox Content="Manually assign MAC address" IsChecked="{Binding ManualMac}" />
+                  <TextBox Classes="field mono" Text="{Binding Spec.MacAddress}" PlaceholderText="02-00-00-00-00-00" IsVisible="{Binding ManualMac}" />
+                </StackPanel>
+              </c:FormField>
+            </StackPanel>
+          </c:FormSection>
+          <c:FormSection Header="IPv4">
+            <StackPanel Spacing="14">
+              <c:FormField Header="Address" Required="True" Error="{Binding StaticIPv4Error}">
+                <StackPanel Orientation="Horizontal" Spacing="22" Height="34">
+                  <RadioButton Classes="option" GroupName="ip" Content="DHCP" IsChecked="{Binding IsDhcp}" />
+                  <RadioButton Classes="option" GroupName="ip" Content="Static" IsChecked="{Binding IsStatic}" />
+                </StackPanel>
+              </c:FormField>
+              <StackPanel Spacing="14" IsVisible="{Binding IsStatic}">
+                <c:FormField Header="Address / prefix" Required="True" Error="{Binding AddressError}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBox Classes="field mono" Width="200" Text="{Binding Spec.Address}" PlaceholderText="10.0.0.10" />
+                    <TextBlock Classes="dim" VerticalAlignment="Center" Text="/" />
+                    <TextBox Classes="field mono" Width="60" Text="{Binding Spec.PrefixLength}" />
+                  </StackPanel>
+                </c:FormField>
+                <c:FormField Header="Gateway" Required="True" Error="{Binding GatewayError}">
+                  <TextBox Classes="field mono" Text="{Binding Spec.Gateway}" />
+                </c:FormField>
+                <c:FormField Header="DNS server" Required="True" Error="{Binding DnsError}">
+                  <TextBox Classes="field mono" Text="{Binding Spec.Dns}" />
+                </c:FormField>
+                <c:FormField Header="Alternate DNS" Error="{Binding AlternateDnsError}">
+                  <TextBox Classes="field mono" Text="{Binding Spec.AlternateDns}" PlaceholderText="Optional" />
+                </c:FormField>
+                <c:FormField Header="Search domain" Error="{Binding SearchDomainError}">
+                  <TextBox Classes="field mono" Text="{Binding Spec.SearchDomain}" PlaceholderText="Optional" />
+                </c:FormField>
+              </StackPanel>
+            </StackPanel>
+          </c:FormSection>
+        </StackPanel>
+
+        <!-- Identity -->
+        <StackPanel Spacing="30" IsVisible="{Binding OnIdentity}">
+          <c:FormSection Header="Workload identity">
+            <StackPanel Spacing="14">
+              <CheckBox IsChecked="{Binding Spec.Identity}">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="Give the VM a Proof identity" />
+                  <TextBlock Classes="dim" FontSize="12" Text="Software on the VM can use this identity to sign in to other services without a stored password." />
+                </StackPanel>
+              </CheckBox>
+              <StackPanel Spacing="14" IsVisible="{Binding Spec.Identity}">
+                <c:FormField Header="Tenant" Required="True" Error="{Binding TenantError}">
+                  <TextBox Classes="field mono" Text="{Binding Spec.Tenant}" />
+                </c:FormField>
+                <c:FormField Header="Assigned ID" Required="True" Error="{Binding AssignedIdError}">
+                  <TextBox Classes="field mono" Text="{Binding Spec.AssignedId}" />
+                </c:FormField>
+                <c:FormField Header="Security tags" Hint="Separate tags with spaces or commas" Error="{Binding SecurityTagsError}">
+                  <TextBox Classes="field mono" Text="{Binding Spec.SecurityTags}" PlaceholderText="web backup" />
+                </c:FormField>
+              </StackPanel>
+            </StackPanel>
+          </c:FormSection>
+          <c:FormSection Header="Token preview" IsVisible="{Binding Spec.Identity}">
+            <StackPanel Spacing="14">
+              <c:FormField Header="Subject">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                  <SelectableTextBlock Classes="mono" Text="{Binding Subject}" />
+                  <TextBlock Classes="mono dim" Text=" &lt;assigned at creation&gt;" />
+                </StackPanel>
+              </c:FormField>
+              <c:FormField Header="Size" Hint="The tenant, assigned ID and security tags share this limit. Each tag counts as 3 extra characters." Error="{Binding IdentityError}">
+                <TextBlock Classes="mono" VerticalAlignment="Center" Text="{Binding IdentitySize}" Classes.overbudget="{Binding IdentityOverBudget}" />
+              </c:FormField>
+            </StackPanel>
+          </c:FormSection>
+        </StackPanel>
+
+        <!-- Provisioning -->
+        <StackPanel Spacing="30" IsVisible="{Binding OnProvisioning}">
+          <c:FormSection Header="Image">
+            <StackPanel Spacing="10">
+              <Border Classes="banner ok" IsVisible="{Binding ImageReady}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <c:StrokeIcon Width="15" Height="15" StrokeThickness="2.4" Data="{StaticResource IconCheck}" Foreground="{DynamicResource MlOk}" />
+                  <TextBlock FontWeight="SemiBold" Text="{Binding ImageTitle}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="banner warn" IsVisible="{Binding ImageUnknown}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <c:StrokeIcon Width="15" Height="15" StrokeThickness="2.4" Data="{StaticResource IconClock}" Foreground="{DynamicResource MlWarn}" />
+                  <TextBlock FontWeight="SemiBold" Text="{Binding ImageTitle}" />
+                </StackPanel>
+              </Border>
+              <ItemsControl ItemsSource="{Binding ImageFacts}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ReviewItem">
+                    <Border Classes="tag">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="dim" Text="{Binding Label}" />
+                        <TextBlock Text="{Binding Value}" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="dim mono" FontSize="12" Text="{Binding ImageMetadataPath}" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Classes="dim" FontSize="12" VerticalAlignment="Center" Text="Proof on hosts" />
+                <ItemsControl ItemsSource="{Binding Refreshers}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" Spacing="8" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ReviewItem">
+                      <Border Classes="tag">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <TextBlock Text="{Binding Label}" />
+                          <TextBlock Classes="mono dim" FontSize="11.5" Text="{Binding Value}" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </c:FormSection>
+
+          <CheckBox IsChecked="{Binding Spec.Provision}">
+            <StackPanel Spacing="3">
+              <TextBlock Text="Set up the VM on first boot" />
+              <TextBlock Classes="dim" FontSize="12" Text="First-boot setup applies the hostname, network address, admin account and init script. Without it, the VM uses the settings in its image." />
+            </StackPanel>
+          </CheckBox>
+
+          <StackPanel Spacing="30" IsVisible="{Binding Spec.Provision}">
+          <c:FormSection Header="Admin account">
+            <c:FormSection.Aside>
+              <TextBlock Classes="dim" FontSize="12" Text="{Binding Spec.Os}" />
+            </c:FormSection.Aside>
+            <StackPanel Spacing="14">
+              <c:FormField Header="Username" Required="True" Error="{Binding AdminUserError}" IsVisible="{Binding IsLinux}">
+                <TextBox Classes="field mono" Text="{Binding Spec.AdminUser}" />
+              </c:FormField>
+              <c:FormField Header="Username" IsVisible="{Binding IsWindows}">
+                <TextBox Classes="field mono" Text="Administrator" IsEnabled="False" />
+              </c:FormField>
+              <c:FormField Header="Password" Required="True" Error="{Binding PasswordError}">
+                <TextBox Classes="field mono" PasswordChar="•" Text="{Binding AdminPassword}" />
+              </c:FormField>
+              <c:FormField Header="Confirm password" Required="True" Error="{Binding ConfirmPasswordError}">
+                <TextBox Classes="field mono" PasswordChar="•" Text="{Binding ConfirmPassword}" />
+              </c:FormField>
+              <c:FormField Header="SSH public key" Hint="SSH doesn't accept passwords on this VM, so a key is needed to connect." Error="{Binding SshKeyError}" IsVisible="{Binding IsLinux}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ComboBox Classes="field" Width="380" ItemsSource="{Binding SshKeys}" SelectedItem="{Binding SshKey}" />
+                  <Button Classes="ml strong" Height="34" Content="Choose a .pub file…" Click="OnChooseKey" />
+                </StackPanel>
+              </c:FormField>
+              <c:FormField Header="Time zone" IsVisible="{Binding IsWindows}">
+                <ComboBox Classes="field" ItemsSource="{Binding TimeZones}" SelectedItem="{Binding TimeZone}" />
+              </c:FormField>
+            </StackPanel>
+          </c:FormSection>
+
+          <c:FormSection Header="Active Directory" IsVisible="{Binding IsWindows}">
+            <StackPanel Spacing="14">
+              <CheckBox Content="Join a domain" IsChecked="{Binding Spec.DomainJoin}" />
+              <StackPanel Spacing="14" IsVisible="{Binding Spec.DomainJoin}">
+                <c:FormField Header="Domain FQDN" Required="True" Error="{Binding DomainError}">
+                  <TextBox Classes="field mono" Text="{Binding Spec.Domain}" />
+                </c:FormField>
+                <c:FormField Header="Join user" Required="True" Error="{Binding DomainUserError}">
+                  <TextBox Classes="field mono" Text="{Binding Spec.DomainUser}" PlaceholderText="DOMAIN\user" />
+                </c:FormField>
+                <c:FormField Header="Join password" Required="True" Error="{Binding DomainPasswordError}">
+                  <TextBox Classes="field mono" PasswordChar="•" Text="{Binding DomainPassword}" />
+                </c:FormField>
+                <c:FormField Header="Confirm join password" Required="True" Error="{Binding ConfirmDomainPasswordError}">
+                  <TextBox Classes="field mono" PasswordChar="•" Text="{Binding ConfirmDomainPassword}" />
+                </c:FormField>
+                <c:FormField Header="OU" Hint="Leave this blank to use the domain's default container.">
+                  <TextBox Classes="field mono" Text="{Binding Spec.DomainOu}" PlaceholderText="Optional" />
+                </c:FormField>
+              </StackPanel>
+            </StackPanel>
+          </c:FormSection>
+
+          <c:FormSection Header="Init script">
+            <c:FormField Header="Script" Hint="{Binding InitScriptHint}" Error="{Binding InitScriptError}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox Classes="field mono" Width="380" IsReadOnly="True" Text="{Binding InitScriptName}"
+                         PlaceholderText="None" />
+                <Button Classes="ml strong" Height="34" Content="Choose…" Click="OnChooseScript" />
+                <Button Classes="link quiet" Content="Remove" VerticalAlignment="Center" Command="{Binding ClearInitScriptCommand}" IsVisible="{Binding HasInitScript}" />
+              </StackPanel>
+            </c:FormField>
+          </c:FormSection>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- Review -->
+        <StackPanel Spacing="30" IsVisible="{Binding OnReview}">
+          <Border Classes="banner ok" IsVisible="{Binding ValidationPassed}">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <c:StrokeIcon Width="15" Height="15" StrokeThickness="2.4" Data="{StaticResource IconCheck}" Foreground="{DynamicResource MlOk}" />
+              <TextBlock FontWeight="SemiBold" Text="{Binding ValidationText}" />
+              <TextBlock Classes="dim" FontSize="12" VerticalAlignment="Center" Text="{Binding ValidationDetail}" />
+            </StackPanel>
+          </Border>
+          <Border Classes="banner danger" IsVisible="{Binding ValidationFailed}">
+            <StackPanel Spacing="6">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <c:StrokeIcon Width="15" Height="15" StrokeThickness="2.4" Data="{StaticResource IconCross}" Foreground="{DynamicResource MlDanger}" />
+                <TextBlock FontWeight="SemiBold" Text="{Binding ValidationText}" />
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding Problems}" Margin="25,0,0,0">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="dep:SpecProblem">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock FontSize="12" Classes="dim" Text="{Binding Section}" />
+                      <TextBlock FontSize="12" Text="{Binding Message}" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="banner warn" IsVisible="{Binding HasMemoryWarning}">
+            <TextBlock TextWrapping="Wrap" Text="{Binding MemoryWarning}" />
+          </Border>
+          <Border Classes="banner danger" IsVisible="{Binding HostCheckFailed}">
+            <TextBlock TextWrapping="Wrap" Text="{Binding HostCheck}" />
+          </Border>
+          <TextBlock Classes="dim" FontSize="12" TextWrapping="Wrap" Text="{Binding HostCheck}" IsVisible="{Binding HasHostCheck}" />
+
+          <ItemsControl ItemsSource="{Binding ReviewSections}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="30" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ReviewSection">
+                <c:FormSection Header="{Binding Title}">
+                  <c:FormSection.Aside>
+                    <Button Classes="link" Content="Edit"
+                            Command="{Binding $parent[Window].((vm:NewVmViewModel)DataContext).EditCommand}"
+                            CommandParameter="{Binding Page}" />
+                  </c:FormSection.Aside>
+                  <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Spacing="9" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ReviewItem">
+                        <Grid ColumnDefinitions="200,*" ColumnSpacing="20">
+                          <TextBlock Classes="dim" Text="{Binding Label}" />
+                          <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" Classes.mono="{Binding Mono}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </c:FormSection>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <c:FormSection Header="VM notes">
+            <c:FormSection.Aside>
+              <TextBlock Classes="dim mono" FontSize="12" Text="{Binding NotesSize}" />
+            </c:FormSection.Aside>
+            <StackPanel Spacing="8">
+              <Border Classes="code">
+                <SelectableTextBlock Text="{Binding NotesPreview}" MaxHeight="{Binding ShowFullNotes, Converter={x:Static vm:Converters.NotesHeight}}" />
+              </Border>
+              <ToggleButton Classes="link" IsChecked="{Binding ShowFullNotes}" Background="Transparent" BorderThickness="0" Padding="0">
+                <Panel>
+                  <TextBlock FontSize="12" Foreground="{DynamicResource MlCoral}" Text="Show all" IsVisible="{Binding !ShowFullNotes}" />
+                  <TextBlock FontSize="12" Foreground="{DynamicResource MlCoral}" Text="Show less" IsVisible="{Binding ShowFullNotes}" />
+                </Panel>
+              </ToggleButton>
+            </StackPanel>
+          </c:FormSection>
+        </StackPanel>
+
+        <!-- Deploy -->
+        <StackPanel Spacing="28" IsVisible="{Binding IsDeploy}">
+          <Border CornerRadius="10" BorderBrush="{DynamicResource MlBorder}" BorderThickness="1" Background="{DynamicResource MlSurfaceSunk}">
+            <UniformGrid Columns="4">
+              <StackPanel Spacing="4" Margin="16,12">
+                <TextBlock Classes="dim" FontSize="12" Text="VM" />
+                <TextBlock Classes="mono" Text="{Binding DeployVm}" />
+              </StackPanel>
+              <Border BorderBrush="{DynamicResource MlBorder}" BorderThickness="1,0,0,0" Padding="16,12">
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="dim" FontSize="12" Text="Host" />
+                  <TextBlock FontWeight="Medium" Text="{Binding DeployHost}" />
+                </StackPanel>
+              </Border>
+              <Border BorderBrush="{DynamicResource MlBorder}" BorderThickness="1,0,0,0" Padding="16,12">
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="dim" FontSize="12" Text="Started" />
+                  <TextBlock Classes="mono" Text="{Binding StartedAt}" />
+                </StackPanel>
+              </Border>
+              <Border BorderBrush="{DynamicResource MlBorder}" BorderThickness="1,0,0,0" Padding="16,12">
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="dim" FontSize="12" Text="{Binding DeployLive, Converter={x:Static vm:Converters.ElapsedLabel}}" />
+                  <TextBlock Classes="mono" Text="{Binding Elapsed}" />
+                </StackPanel>
+              </Border>
+            </UniformGrid>
+          </Border>
+
+          <Border Classes="banner danger" IsVisible="{Binding DeployFailed}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <c:StrokeIcon Width="15" Height="15" StrokeThickness="2.4" Data="{StaticResource IconCross}" Foreground="{DynamicResource MlDanger}" VerticalAlignment="Top" />
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock TextWrapping="Wrap" Text="{Binding DeployError}" />
+                <SelectableTextBlock Classes="mono" FontSize="12" TextWrapping="Wrap" Text="{Binding DeployLeftovers}" IsVisible="{Binding HasDeployLeftovers}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <c:FormSection Header="Steps">
+            <c:FormSection.Aside>
+              <TextBlock Classes="dim" FontSize="12" Text="{Binding StepCount}" />
+            </c:FormSection.Aside>
+            <ItemsControl ItemsSource="{Binding Steps}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:DeployStepViewModel">
+                  <Grid ColumnDefinitions="22,*,Auto" ColumnSpacing="14">
+                    <DockPanel>
+                      <Panel DockPanel.Dock="Top" Width="22" Height="22">
+                        <Ellipse Fill="{DynamicResource MlOkBg}" IsVisible="{Binding IsDone}" />
+                        <c:StrokeIcon Width="12" Height="12" StrokeThickness="2.6" Data="{StaticResource IconCheck}" Foreground="{DynamicResource MlOk}" IsVisible="{Binding IsDone}" />
+                        <Ellipse Fill="{DynamicResource MlCoralBg}" IsVisible="{Binding IsRunning}" />
+                        <Ellipse Width="8" Height="8" Fill="{DynamicResource MlCoral}" IsVisible="{Binding IsRunning}" />
+                        <Ellipse Stroke="{DynamicResource MlBorderStrong}" StrokeThickness="1.5" IsVisible="{Binding IsPending}" />
+                        <Ellipse Fill="{DynamicResource MlDangerBg}" IsVisible="{Binding IsFailed}" />
+                        <c:StrokeIcon Width="11" Height="11" StrokeThickness="2.6" Data="{StaticResource IconCross}" Foreground="{DynamicResource MlDanger}" IsVisible="{Binding IsFailed}" />
+                      </Panel>
+                      <Border Width="2" MinHeight="18" Margin="0,4" Background="{DynamicResource MlBorder}" IsVisible="{Binding HasLine}"
+                              Classes.done="{Binding IsDone}" />
+                    </DockPanel>
+                    <StackPanel Grid.Column="1" Spacing="3" Margin="0,1,0,18">
+                      <TextBlock FontWeight="Medium" Text="{Binding Title}" Classes.dim="{Binding IsPending}" />
+                      <TextBlock Classes="mono dim" FontSize="12" TextWrapping="Wrap" Text="{Binding Detail}"
+                                 IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Classes="mono dim" FontSize="12" Margin="0,3,0,0" Text="{Binding Took}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </c:FormSection>
+
+          <c:FormSection Header="Output" IsVisible="{Binding DeployComplete}">
+            <c:FormSection.Aside>
+              <Button Classes="link" Content="Copy" Click="OnCopyOutput" />
+            </c:FormSection.Aside>
+            <Border Classes="code">
+              <SelectableTextBlock Text="{Binding ResultJson}" />
+            </Border>
+          </c:FormSection>
+        </StackPanel>
+      </Panel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

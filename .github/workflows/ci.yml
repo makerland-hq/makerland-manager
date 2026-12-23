@@ -1,0 +1,148 @@
+name: CI
+
+# Every push is tested and packaged. A v* tag on a commit on main is also released.
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  # Read once and handed to the other jobs, which build/Version.targets takes instead of running git describe.
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      commit: ${{ steps.v.outputs.commit }}
+      commits-since-tag: ${{ steps.v.outputs.commits-since-tag }}
+      release: ${{ steps.v.outputs.release }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - id: v
+        run: |
+          set -euo pipefail
+          # The pushed tag is the version, even when another tag shares its commit.
+          if [ "$GITHUB_REF_TYPE" = tag ]; then export MmVersion="${GITHUB_REF_NAME#v}"; fi
+          dotnet msbuild build/Version.proj -t:MmVersion \
+            -getProperty:MmVersion -getProperty:MmCommit -getProperty:MmCommitsSinceTag > "$RUNNER_TEMP/version.json"
+          jq -r '.Properties | "version=\(.MmVersion)", "commit=\(.MmCommit)", "commits-since-tag=\(.MmCommitsSinceTag)"' \
+            "$RUNNER_TEMP/version.json" | tee -a "$GITHUB_OUTPUT"
+          release=false
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            if git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+              release=true
+            else
+              echo "::warning::$GITHUB_REF_NAME is not on main, so it is built but not released."
+            fi
+          fi
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          case "$(jq -r .Properties.MmVersion "$RUNNER_TEMP/version.json")" in *-*) p=true ;; *) p=false ;; esac
+          echo "prerelease=$p" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: Test (${{ matrix.os }})
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env: &version
+      MmVersion: ${{ needs.version.outputs.version }}
+      MmCommit: ${{ needs.version.outputs.commit }}
+      MmCommitsSinceTag: ${{ needs.version.outputs.commits-since-tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet test --solution MakerlandManager.slnx -c Release
+
+  windows:
+    name: Windows installer
+    needs: version
+    runs-on: windows-latest
+    env: *version
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet build installer/MakerlandManager.Installer.wixproj -c Release
+      - shell: bash
+        run: |
+          mkdir dist
+          cp "$(find installer/bin -name makerland-manager.msi)" "dist/makerland-manager-$MmVersion-x64.msi"
+      - name: Install, reinstall and remove it
+        shell: pwsh
+        run: >
+          installer/Test-Installer.ps1 -Msi "dist/makerland-manager-$env:MmVersion-x64.msi"
+          -ExpectedVersion "$env:MmVersion+$env:MmCommit" -LogDirectory "$env:RUNNER_TEMP/installer-logs"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: windows-installer-logs
+          path: ${{ runner.temp }}/installer-logs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows
+          path: dist/*
+          if-no-files-found: error
+
+  macos:
+    name: macOS package
+    needs: version
+    runs-on: macos-latest
+    env: *version
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: packaging/macos/build-pkg.sh dist
+      - name: Install it
+        run: |
+          set -euo pipefail
+          sudo installer -pkg dist/*.pkg -target /
+          codesign --verify --deep --strict "/Applications/Makerland Manager.app"
+          test "$(/usr/local/bin/mm --version)" = "$MmVersion+$MmCommit"
+      - name: Open a remoting session, through an ssh that only starts PowerShell
+        run: packaging/macos/check-remoting.sh /usr/local/bin/mm
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: macos
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: GitHub release
+    if: needs.version.outputs.release == 'true'
+    needs: [version, test, windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: '{windows,macos}'
+          path: dist
+          merge-multiple: true
+      - run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+        with:
+          files: dist/*
+          prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
+          generate_release_notes: true
