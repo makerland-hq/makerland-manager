@@ -103,7 +103,7 @@ public sealed class Prompt : Window
     /// <summary>Asks whether to quit while jobs run, since quitting stops them. True to quit.</summary>
     public static Task<bool> AskToQuitAsync(int running) => AskAsync(
         null,
-        "Quit Makerland Manager?",
+        "Quit Manager?",
         running == 1 ? "1 job is running." : $"{running} jobs are running.",
         "Quitting stops all running jobs. If a deployment is unfinished, you'll need to finish or remove the VM by hand.",
         "Keep running",

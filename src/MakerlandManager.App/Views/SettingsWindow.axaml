@@ -4,7 +4,7 @@
         xmlns:c="using:MakerlandManager.App.Controls"
         x:Class="MakerlandManager.App.Views.SettingsWindow"
         x:DataType="vm:SettingsViewModel"
-        Icon="avares://Makerland Manager/Assets/AppIcon.ico"
+        Icon="avares://Manager/Assets/AppIcon.ico"
         Title="Settings"
         Width="860" Height="720" MinWidth="820" MinHeight="480"
         WindowStartupLocation="CenterScreen"

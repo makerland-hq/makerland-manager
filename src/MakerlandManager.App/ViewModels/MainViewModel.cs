@@ -220,7 +220,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
 
     public string ScopeName => Scope.Host ?? Scope.Cluster ?? "All clusters";
 
-    public string WindowTitle => $"{ScopeName} – Makerland Manager";
+    public string WindowTitle => $"{ScopeName} – Manager";
 
     /// <summary>A refresh is running.</summary>
     public bool IsRefreshing => services.Inventory.Progress is not null;

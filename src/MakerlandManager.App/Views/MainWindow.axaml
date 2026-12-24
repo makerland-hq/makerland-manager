@@ -7,7 +7,7 @@
         xmlns:core="using:MakerlandManager.Core.Inventory"
         x:Class="MakerlandManager.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Icon="avares://Makerland Manager/Assets/AppIcon.ico"
+        Icon="avares://Manager/Assets/AppIcon.ico"
         Title="{Binding WindowTitle}"
         Width="1440" Height="900" MinWidth="960" MinHeight="600"
         Background="{DynamicResource MlBg}"
@@ -99,11 +99,8 @@
         <DockPanel>
           <Button DockPanel.Dock="Top" Classes="brand" Margin="0,0,0,16" Command="{Binding SelectScopeCommand}" ToolTip.Tip="All clusters">
             <StackPanel Orientation="Horizontal" Spacing="10">
-              <Border Width="28" Height="28" CornerRadius="7" Background="{DynamicResource MlCoral}">
-                <TextBlock Classes="display" Text="M" FontSize="16" Foreground="{DynamicResource MlBg}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-              </Border>
-              <TextBlock Classes="display title" Text="Makerland Manager" FontSize="15" LetterSpacing="-0.3" VerticalAlignment="Center" />
+              <Image Width="28" Height="28" Source="avares://Manager/Assets/AppMark.png" RenderOptions.BitmapInterpolationMode="HighQuality" />
+              <TextBlock Classes="display title" Text="Manager" FontSize="15" LetterSpacing="-0.3" VerticalAlignment="Center" />
               <TextBlock Classes="display home" Text="Go Home" FontSize="15" LetterSpacing="-0.3" VerticalAlignment="Center" />
             </StackPanel>
           </Button>

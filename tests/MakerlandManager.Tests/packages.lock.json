@@ -1061,21 +1061,21 @@
         "resolved": "18.1.2",
         "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
       },
-      "Makerland Manager": {
-        "type": "Project",
-        "dependencies": {
-          "Avalonia": "[12.2.2, )",
-          "Avalonia.Desktop": "[12.2.2, )",
-          "Avalonia.Themes.Fluent": "[12.2.2, )",
-          "MakerlandManager.Core": "[1.0.0, )"
-        }
-      },
       "makerlandmanager.core": {
         "type": "Project",
         "dependencies": {
           "Microsoft.PowerShell.SDK": "[7.7.1, )",
           "Proof.Notes": "[0.4.0-beta2, )",
           "YamlDotNet": "[18.1.2, )"
+        }
+      },
+      "Manager": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia": "[12.2.2, )",
+          "Avalonia.Desktop": "[12.2.2, )",
+          "Avalonia.Themes.Fluent": "[12.2.2, )",
+          "MakerlandManager.Core": "[1.0.0, )"
         }
       },
       "mm": {

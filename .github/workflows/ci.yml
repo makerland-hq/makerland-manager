@@ -116,8 +116,12 @@ jobs:
       - name: Install it
         run: |
           set -euo pipefail
+          old="/Applications/Makerland Manager.app"
+          sudo mkdir -p "$old/Contents"
+          sudo cp packaging/macos/Info.plist "$old/Contents/"
           sudo installer -pkg dist/*.pkg -target /
-          codesign --verify --deep --strict "/Applications/Makerland Manager.app"
+          test ! -e "$old"
+          codesign --verify --deep --strict "/Applications/Manager.app"
           test "$(/usr/local/bin/mm --version)" = "$MmVersion+$MmCommit"
       - name: Open a remoting session, through an ssh that only starts PowerShell
         run: packaging/macos/check-remoting.sh /usr/local/bin/mm

@@ -143,6 +143,21 @@ public sealed class AppWindows(AppServices services)
         return window;
     }
 
+    /// <summary>The one About window, brought to the front if it's open.</summary>
+    public AboutWindow OpenAbout()
+    {
+        if (open.OfType<AboutWindow>().FirstOrDefault() is { } showing)
+        {
+            showing.Activate();
+            return showing;
+        }
+
+        var window = new AboutWindow { DataContext = new AboutViewModel() };
+        NativeMenu.SetMenu(window, Menu(window, null));
+        Show(window, null);
+        return window;
+    }
+
     /// <summary>Asks for a VHDX and a library, then copies it there as a job.</summary>
     private async Task ImportImageAsync(Window window)
     {
@@ -303,7 +318,7 @@ public sealed class AppWindows(AppServices services)
                 .. OperatingSystem.IsMacOS() ? [] : new NativeMenuItemBase[]
                 {
                     new NativeMenuItemSeparator(),
-                    Item("About Makerland Manager", null, () => _ = Prompt.TellAsync(window, "About", "Makerland Manager", $"Version {AppVersion.Number}\nBuilt from {AppVersion.Commit}")),
+                    Item("About Manager", null, () => OpenAbout()),
                 },
             ],
         });
@@ -322,11 +337,13 @@ public sealed class AppWindows(AppServices services)
         {
             menu.Items.Clear();
             menu.Add(Item("Minimize", $"{Mod}+M", () => owner.WindowState = WindowState.Minimized));
-            menu.Add(Item("Zoom", null, () => owner.WindowState = owner.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized));
+            var zoom = Item("Zoom", null, () => owner.WindowState = owner.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized);
+            zoom.IsEnabled = owner.CanMaximize;
+            menu.Add(zoom);
             menu.Add(new NativeMenuItemSeparator());
             foreach (var window in open)
             {
-                var item = Item(window.Title ?? "Makerland Manager", null, window.Activate);
+                var item = Item(window.Title ?? "Manager", null, window.Activate);
                 item.ToggleType = MenuItemToggleType.CheckBox;
                 item.IsChecked = window == owner;
                 menu.Add(item);

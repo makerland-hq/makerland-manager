@@ -13,6 +13,7 @@ public partial class App : Application
 {
     private readonly Platform.SingleInstance? instance;
     private AppServices? services;
+    private AppWindows? windows;
     private bool telling;
     private bool quitting;
     private Task? quit;
@@ -33,7 +34,7 @@ public partial class App : Application
         if (OperatingSystem.IsMacOS())
         {
             var about = new NativeMenuItem($"About {Name}");
-            about.Click += (_, _) => Platform.MacAbout.Show(Name ?? "");
+            about.Click += (_, _) => windows?.OpenAbout();
             NativeMenu.SetMenu(this, [about, new NativeMenuItemSeparator()]);
         }
     }
@@ -43,7 +44,7 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             services = AppServices.FromSettings();
-            var windows = new AppWindows(services);
+            var windows = this.windows = new AppWindows(services);
             RequestedThemeVariant = ThemeOf(services.Settings.Current);
             services.Settings.Changed += (_, _) => RequestedThemeVariant = ThemeOf(services.Settings.Current);
 
@@ -117,7 +118,7 @@ public partial class App : Application
         telling = true;
         try
         {
-            await Views.Prompt.TellAsync(null, "Makerland Manager", "Something went wrong.", $"{e.Exception.Message}\n\nFor details, choose Help › Open Logs Folder.");
+            await Views.Prompt.TellAsync(null, "Manager", "Something went wrong.", $"{e.Exception.Message}\n\nFor details, choose Help › Open Logs Folder.");
         }
         catch (Exception failure)
         {
