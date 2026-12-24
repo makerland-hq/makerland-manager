@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <OutputType>WinExe</OutputType>
-    <AssemblyName>Makerland Manager</AssemblyName>
+    <AssemblyName>Manager</AssemblyName>
     <RootNamespace>MakerlandManager.App</RootNamespace>
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -19,6 +19,7 @@
   <ItemGroup>
     <AvaloniaResource Include="Assets\Fonts\*.ttf" />
     <AvaloniaResource Include="Assets\AppIcon.ico" />
+    <AvaloniaResource Include="Assets\AppMark.png" />
   </ItemGroup>
 
   <!-- Skia and HarfBuzz publish 105 MB of native symbols, whatever DebugType says. -->

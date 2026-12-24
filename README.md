@@ -1,10 +1,14 @@
+<p align="center">
+  <img src="docs/icon.svg" width="160" alt="Makerland Manager icon">
+</p>
+
 # Makerland Manager
 
 A Hyper-V manager for macOS and Windows, with Proof's provisioning built in. It reaches hosts with PowerShell remoting over SSH, so it needs no agent on them, and it favours data you refresh when you want it over live updates.
 
 It comes in two parts that share one core library:
 
-- **Makerland Manager**, a desktop app built with Avalonia. It keeps a warm session to each host and caches what it last saw.
+- **Makerland Manager**, a desktop app built with Avalonia, which is installed as **Manager**. It keeps a warm session to each host and caches what it last saw.
 - **`mm`**, a command line modelled on the Azure CLI, for scripts and agents. It is stateless: each command connects, does its work and exits.
 
 ## Installing
@@ -136,7 +140,7 @@ The core library reads and writes Proof blocks with [`Proof.Notes`](https://www.
 dotnet test --solution MakerlandManager.slnx
 ```
 
-Packages are built on their own system, by `dotnet build installer/MakerlandManager.Installer.wixproj -c Release` on Windows and `packaging/macos/build-pkg.sh <folder>` on macOS. CI builds, installs and tests both on every push.
+Packages are built on their own system, by `dotnet build installer/MakerlandManager.Installer.wixproj -c Release` on Windows and `packaging/macos/build-pkg.sh <folder>` on macOS. The macOS 26 icon needs Xcode 26; without it the package falls back to the older icon. CI builds, installs and tests both on every push.
 
 ## Releasing
 

@@ -30,7 +30,7 @@
       </Component>
 
       <Component Directory="ProgramMenuFolder" Guid="7F0547F2-6252-47E3-97BB-B62398F7D259">
-        <Shortcut Id="StartMenu" Name="Makerland Manager" Target="[INSTALLFOLDER]Makerland Manager.exe" WorkingDirectory="INSTALLFOLDER" />
+        <Shortcut Id="StartMenu" Name="Manager" Target="[INSTALLFOLDER]Manager.exe" WorkingDirectory="INSTALLFOLDER" />
         <RegistryValue Root="HKCU" Key="Software\Makerland\Makerland Manager" Name="StartMenu" Type="integer" Value="1" KeyPath="yes" />
       </Component>
     </Feature>

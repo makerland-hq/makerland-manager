@@ -1,0 +1,8 @@
+#!/bin/bash
+# Version 1.0.0 installed the app under another name, which Installer leaves in place. $3 is the volume installed to.
+set -euo pipefail
+
+old="${3%/}/Applications/Makerland Manager.app"
+if [ "$(plutil -extract CFBundleIdentifier raw "$old/Contents/Info.plist" 2>/dev/null)" = xyz.makerland.makerland-manager ]; then
+  rm -rf "$old"
+fi

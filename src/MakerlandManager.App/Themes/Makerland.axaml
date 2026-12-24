@@ -66,7 +66,7 @@
               Default="$Default" macOS=".AppleSystemUIFont" Windows="Segoe UI Variable Text, Segoe UI" />
   <OnPlatform x:Key="MlMono" x:TypeArguments="FontFamily"
               Default="DejaVu Sans Mono, monospace" macOS="Menlo" Windows="Cascadia Mono, Consolas" />
-  <FontFamily x:Key="MlDisplay">avares://Makerland Manager/Assets/Fonts#Poppins</FontFamily>
+  <FontFamily x:Key="MlDisplay">avares://Manager/Assets/Fonts#Poppins</FontFamily>
   <CornerRadius x:Key="MlRadiusSm">6</CornerRadius>
   <CornerRadius x:Key="MlRadiusMd">8</CornerRadius>
   <CornerRadius x:Key="MlRadiusLg">12</CornerRadius>

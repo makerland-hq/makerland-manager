@@ -12,7 +12,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $folder = Join-Path $env:ProgramFiles 'Makerland Manager'
-$shortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Makerland Manager.lnk'
+$shortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Manager.lnk'
 $Msi = (Resolve-Path $Msi).Path
 New-Item -ItemType Directory -Force $LogDirectory | Out-Null
 $LogDirectory = (Resolve-Path $LogDirectory).Path
@@ -36,7 +36,7 @@ foreach ($pass in 'install', 'reinstall') {
     Invoke-Msi '/i' $pass
     $version = & "$folder\mm.exe" --version
     Check ($version -eq $ExpectedVersion) "mm --version is $ExpectedVersion (got $version)"
-    Check ((Get-Item "$folder\Makerland Manager.exe").VersionInfo.ProductVersion -eq $ExpectedVersion) 'the app has the same version'
+    Check ((Get-Item "$folder\Manager.exe").VersionInfo.ProductVersion -eq $ExpectedVersion) 'the app has the same version'
     Check ((Get-PathEntries) -eq 1) 'the folder is on the machine PATH once'
     Check (Test-Path $shortcut) 'the Start menu has a shortcut'
     Check (Test-Path "$folder\licenses\LICENSE.txt") 'the licenses are installed'
@@ -48,7 +48,7 @@ $said = & "$folder\mm.exe" vm list 2>&1 | Out-String
 Check ($said -match 'host') "mm runs (said: $($said.Trim()))"
 
 # The app stays up, so it could draw its window. Its log says why not.
-$app = Start-Process "$folder\Makerland Manager.exe" -PassThru
+$app = Start-Process "$folder\Manager.exe" -PassThru
 Start-Sleep -Seconds 15
 $running = -not $app.HasExited
 if ($running) { $app.Kill(); $app.WaitForExit() }

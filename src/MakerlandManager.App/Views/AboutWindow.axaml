@@ -1,0 +1,56 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
+        xmlns:vm="using:MakerlandManager.App.ViewModels"
+        xmlns:c="using:MakerlandManager.App.Controls"
+        x:Class="MakerlandManager.App.Views.AboutWindow"
+        x:DataType="vm:AboutViewModel"
+        Icon="avares://Manager/Assets/AppIcon.ico"
+        Title="About Makerland Manager"
+        Width="720" Height="400"
+        CanResize="False" CanMaximize="False"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource MlSurface}"
+        Foreground="{DynamicResource MlText}"
+        FontFamily="{DynamicResource MlSans}"
+        ExtendClientAreaToDecorationsHint="True">
+  <Panel>
+    <Border chrome:WindowDecorationProperties.ElementRole="TitleBar">
+      <Border.Background>
+        <RadialGradientBrush Center="24%,42%" GradientOrigin="24%,42%" RadiusX="55%" RadiusY="95%">
+          <GradientStop Offset="0" Color="#38FF7A6B" />
+          <GradientStop Offset="0.45" Color="#14FBB040" />
+          <GradientStop Offset="1" Color="#00FBB040" />
+        </RadialGradientBrush>
+      </Border.Background>
+    </Border>
+    <Grid ColumnDefinitions="216,*" ColumnSpacing="44" Margin="52,0,44,0" VerticalAlignment="Center">
+      <Image Width="216" Height="216" VerticalAlignment="Top" Margin="0,-24,0,0" IsHitTestVisible="False"
+             Source="avares://Manager/Assets/AppMark.png" RenderOptions.BitmapInterpolationMode="HighQuality" />
+      <StackPanel Grid.Column="1" Spacing="24">
+        <StackPanel IsHitTestVisible="False">
+          <TextBlock Classes="display" Text="Makerland" FontSize="22" LetterSpacing="-0.4" LineHeight="26" />
+          <TextBlock Classes="display" Text="Manager" FontSize="48" LetterSpacing="-1.4" LineHeight="68" Margin="-2,-8,0,-8" />
+        </StackPanel>
+        <c:DefinitionList RowDefinitions="Auto,Auto,Auto,Auto">
+          <TextBlock Classes="dt" Text="Version" />
+          <SelectableTextBlock Grid.Column="1" FontSize="13" Text="{Binding Version}" />
+          <TextBlock Grid.Row="1" Classes="dt" Text="Build" IsVisible="{Binding HasBuild}" />
+          <SelectableTextBlock Grid.Row="1" Grid.Column="1" Classes="mono" Text="{Binding Build}" IsVisible="{Binding HasBuild}" />
+          <TextBlock Grid.Row="2" Classes="dt" Text="Runtime" />
+          <SelectableTextBlock Grid.Row="2" Grid.Column="1" FontSize="13" Text="{Binding Runtime}" />
+          <TextBlock Grid.Row="3" Classes="dt" Text="System" />
+          <SelectableTextBlock Grid.Row="3" Grid.Column="1" FontSize="13" TextWrapping="Wrap" Text="{Binding System}" />
+        </c:DefinitionList>
+        <StackPanel Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="20">
+            <Button Classes="link" Content="GitHub" Click="OnGitHub" />
+            <Button Classes="link" Content="Apache License 2.0" Click="OnLicense" />
+            <Button Classes="link" Content="Third-party software" Click="OnThirdParty" />
+          </StackPanel>
+          <TextBlock Classes="dim" FontSize="12" Text="{Binding Copyright}" />
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+  </Panel>
+</Window>
