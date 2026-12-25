@@ -269,11 +269,11 @@
           <c:FormSection Header="Compute">
             <StackPanel Spacing="14">
               <c:FormField Header="CPU cores" Required="True" Error="{Binding ProcessorError}">
-                <TextBox Classes="field mono narrow" HorizontalAlignment="Left" Text="{Binding Spec.ProcessorCount}" />
+                <TextBox Classes="field mono narrow" HorizontalAlignment="Left" Text="{Binding Spec.ProcessorCount, Converter={x:Static vm:Converters.WholeNumber}}" />
               </c:FormField>
               <c:FormField Header="Memory (GB)" Required="True" Error="{Binding MemoryError}">
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                  <TextBox Classes="field mono narrow" Text="{Binding Spec.MemoryGb}" />
+                  <TextBox Classes="field mono narrow" Text="{Binding Spec.MemoryGb, Converter={x:Static vm:Converters.WholeNumber}}" />
                   <TextBlock Classes="dim mono" VerticalAlignment="Center" Text="{Binding MemoryMb}" />
                 </StackPanel>
               </c:FormField>
@@ -338,7 +338,7 @@
               <c:FormField Header="VLAN" Error="{Binding VlanError}">
                 <StackPanel Orientation="Horizontal" Spacing="12">
                   <CheckBox Content="Access VLAN ID" IsChecked="{Binding UseVlan}" />
-                  <TextBox Classes="field mono narrow" Text="{Binding Spec.VlanId}" IsEnabled="{Binding UseVlan}" />
+                  <TextBox Classes="field mono narrow" Text="{Binding Spec.VlanId, Converter={x:Static vm:Converters.WholeNumber}}" IsEnabled="{Binding UseVlan}" />
                 </StackPanel>
               </c:FormField>
               <c:FormField Header="MAC address" Hint="{Binding MacHint}" Error="{Binding MacError}">
@@ -362,7 +362,7 @@
                   <StackPanel Orientation="Horizontal" Spacing="8">
                     <TextBox Classes="field mono" Width="200" Text="{Binding Spec.Address}" PlaceholderText="10.0.0.10" />
                     <TextBlock Classes="dim" VerticalAlignment="Center" Text="/" />
-                    <TextBox Classes="field mono" Width="60" Text="{Binding Spec.PrefixLength}" />
+                    <TextBox Classes="field mono" Width="60" Text="{Binding Spec.PrefixLength, Converter={x:Static vm:Converters.WholeNumber}}" />
                   </StackPanel>
                 </c:FormField>
                 <c:FormField Header="Gateway" Required="True" Error="{Binding GatewayError}">

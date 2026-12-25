@@ -40,6 +40,51 @@ public class NewVmTests
     }
 
     [Fact]
+    public async Task AClearedNumberIsAProblemOnItsFieldNotAnException() => await Headless.Session.Dispatch(async () =>
+    {
+        var (_, form) = await Filled();
+        var window = new NewVmWindow { DataContext = form, Width = 1000, Height = 880 };
+        window.Show();
+        form.ReviewCommand.Execute(null);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.Empty(form.Problems);
+
+        (string Text, Func<string?> Error, Func<int?> Value)[] fields =
+        [
+            ("20", () => form.VlanError, () => form.Spec.VlanId),
+            ("8", () => form.ProcessorError, () => form.Spec.ProcessorCount),
+            ("16", () => form.MemoryError, () => form.Spec.MemoryGb),
+            ("24", () => form.AddressError, () => form.Spec.PrefixLength),
+        ];
+        foreach (var (text, error, value) in fields)
+        {
+            var box = window.GetLogicalDescendants().OfType<Avalonia.Controls.TextBox>().Single(b => b.Text == text);
+            foreach (var bad in new[] { "", "4x", "99999999999" })
+            {
+                box.Text = bad;
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                Assert.Equal((bad, 0), (box.Text, value()));
+                Assert.False(Avalonia.Controls.DataValidationErrors.GetHasErrors(box));
+                Assert.Contains("must be 1 to", error());
+                Assert.True(form.UseVlan);
+            }
+
+            box.Text = text;
+            Assert.Equal(int.Parse(text, System.Globalization.CultureInfo.InvariantCulture), value());
+            Assert.Null(error());
+        }
+
+        // A number set by the form still reaches the box.
+        var vlan = window.GetLogicalDescendants().OfType<Avalonia.Controls.TextBox>().Single(b => b.Text == "20");
+        vlan.Text = "";
+        form.UseVlan = false;
+        form.UseVlan = true;
+        Assert.Equal(("1", 1), (vlan.Text, form.Spec.VlanId));
+        window.Close();
+        return true;
+    }, CancellationToken.None);
+
+    [Fact]
     public async Task AFilledFormDeploysAndShowsUpInTheInventory() => await Session.Dispatch(async () =>
     {
         var (main, form) = await Filled();
