@@ -41,8 +41,10 @@ public sealed class AppWindows(AppServices services)
         tick.Start();
         NativeMenu.SetMenu(window, Menu(window, model));
         near ??= Active;
-        if (near is null)
+        // Windows puts minimized windows far off screen.
+        if (near is null or { WindowState: WindowState.Minimized })
         {
+            near = null;
             Restore(window);
         }
 
@@ -51,17 +53,8 @@ public sealed class AppWindows(AppServices services)
         return window;
     }
 
-    /// <summary>Puts the app's window in front, opening one if there is none.</summary>
-    public void ComeForward()
-    {
-        var window = lastMain ?? open.LastOrDefault() ?? OpenMain();
-        if (window.WindowState == WindowState.Minimized)
-        {
-            window.WindowState = WindowState.Normal;
-        }
-
-        window.Activate();
-    }
+    /// <summary>Opens another main window, in front, for the app being launched again.</summary>
+    public void OpenForLaunch() => OpenMain(lastMain).Activate();
 
     /// <summary>Puts the window where the last one was, unless no screen shows its title bar there now.</summary>
     private void Restore(Window window)

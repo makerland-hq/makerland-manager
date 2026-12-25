@@ -5,7 +5,7 @@ namespace MakerlandManager.App.Platform;
 
 /// <summary>
 /// Keeps the app to one process per user, as macOS does for a bundled app by itself. A second launch asks the first to
-/// come forward, and should then exit.
+/// open another window, and should then exit.
 /// </summary>
 public sealed partial class SingleInstance : IDisposable
 {
@@ -57,6 +57,8 @@ public sealed partial class SingleInstance : IDisposable
             while (true)
             {
                 await pipe.WaitForConnectionAsync(closing.Token);
+                // Ends when the client closes: disconnecting sooner fails its check of who owns the pipe.
+                await pipe.ReadAsync(new byte[1], closing.Token);
                 pipe.Disconnect();
                 LaunchedAgain?.Invoke(this, EventArgs.Empty);
             }
