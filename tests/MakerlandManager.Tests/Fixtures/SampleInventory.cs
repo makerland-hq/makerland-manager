@@ -57,7 +57,8 @@ public sealed class SampleInventory(TimeProvider? time = null) : IInventorySourc
         var memory = new Dictionary<string, long> { ["hv01"] = 9 * Gb, ["hv02"] = 12 * Gb, ["hv-edge"] = 20 * Gb };
         return Task.FromResult(new PlacementOptions(
             target,
-            edge ? [@"D:\VMs"] : target.IsCluster ? [@"C:\ClusterStorage\Volume1\VMs", @"C:\ClusterStorage\Volume2\VMs"] : [@"C:\ClusterStorage\Volume1\VMs", @"D:\VMs"],
+            edge ? [new(@"D:\VMs", "NTFS")]
+                : [new(@"C:\ClusterStorage\Volume1\VMs", "NTFS"), target.IsCluster ? new(@"C:\ClusterStorage\Volume2\VMs", "ReFS") : new(@"D:\VMs", null)],
             edge ? ["vSwitch-External"] : ["vSwitch-Trunk", "vSwitch-Storage"],
             SampleLibraries.Where(l => edge ? l.ReadableFrom == "hv-edge" : l.ReadableFrom == "lab-cl01").ToList(),
             target.Nodes.Select(n => new HostMemory(n, memory[n.Name], 64 * Gb)).ToList(),

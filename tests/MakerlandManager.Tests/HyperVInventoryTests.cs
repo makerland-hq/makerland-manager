@@ -69,6 +69,7 @@ public static class Fake
             vms = clusteredVms ?? [],
             csvs = new[] { @"C:\ClusterStorage\Volume1" },
         },
+        fileSystems = new Dictionary<string, string> { [@"C:\ClusterStorage\Volume1"] = "ReFS" },
     };
 
     public static object Vm(string id, string name, string notes = "", int state = 2) => new
@@ -184,7 +185,7 @@ public class HyperVInventoryTests
 
         var options = await inventory.GetOptionsAsync(targets[0], TestContext.Current.CancellationToken);
         Assert.Equal(["vSwitch-Trunk"], options.Switches);
-        Assert.Equal([@"C:\ClusterStorage\Volume1"], options.VmHomes);
+        Assert.Equal([new VmHome(@"C:\ClusterStorage\Volume1", "ReFS")], options.VmHomes);
         Assert.Equal(new HostRef("hv02", "hv02.lab.example"), options.BuildHost(VmTarget.OnCluster("lab-cl01"), null, out _));
     }
 

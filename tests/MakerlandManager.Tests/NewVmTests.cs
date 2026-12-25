@@ -1,3 +1,4 @@
+using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using Avalonia.Headless;
 using MakerlandManager.App.ViewModels;
@@ -272,16 +273,16 @@ public class TargetChoiceTests
         await AppActionTests.Until(() => form.Image is not null);
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         var home = window.GetVisualDescendants().OfType<Avalonia.Controls.ComboBox>().Single(c => c.IsEditable);
-        Assert.Equal((form.VmHomes[0], form.VmHomes[0]), (home.Text, form.Spec.VmHome));
+        Assert.Equal((form.VmHomes[0].Path, form.VmHomes[0].Path), (home.Text, form.Spec.VmHome));
 
         // The same volume can be picked again after the path is changed.
-        home.Text = form.VmHomes[0] + @"\Web";
-        Assert.Equal(form.VmHomes[0] + @"\Web", form.Spec.VmHome);
+        home.Text = form.VmHomes[0].Path + @"\Web";
+        Assert.Equal(form.VmHomes[0].Path + @"\Web", form.Spec.VmHome);
         home.SelectedItem = form.VmHomes[0];
-        Assert.Equal(form.VmHomes[0], form.Spec.VmHome);
+        Assert.Equal(form.VmHomes[0].Path, form.Spec.VmHome);
         home.Text = @"C:\Cluste";
         home.SelectedItem = form.VmHomes[0];
-        Assert.Equal(form.VmHomes[0], form.Spec.VmHome);
+        Assert.Equal(form.VmHomes[0].Path, form.Spec.VmHome);
 
         // Another target brings its own.
         form.TargetIsHost = true;

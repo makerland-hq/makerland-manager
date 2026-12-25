@@ -368,7 +368,7 @@ public sealed class NewVmViewModel : ViewModelBase, IDisposable
 
     private static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
-    public ObservableCollection<string> VmHomes { get; } = [];
+    public ObservableCollection<VmHome> VmHomes { get; } = [];
 
     public ObservableCollection<string> Switches { get; } = [];
     public ObservableCollection<ImageLibrary> Libraries { get; } = [];
@@ -1400,7 +1400,7 @@ public sealed class NewVmViewModel : ViewModelBase, IDisposable
 
     /// <summary>The home wanted, if it's this target's, since it may be a folder the hosts don't list.</summary>
     private string PreferredHome(PlacementTarget forTarget, PlacementOptions loaded) =>
-        wanted is { VmHome.Length: > 0 } && forTarget.Is(wanted.Target) ? wanted.VmHome : loaded.VmHomes.FirstOrDefault() ?? "";
+        wanted is { VmHome.Length: > 0 } && forTarget.Is(wanted.Target) ? wanted.VmHome : loaded.VmHomes.FirstOrDefault()?.Path ?? "";
 
     /// <summary>The image chosen or wanted, or a newer build of it: images are listed newest first under each name.</summary>
     private ImageRow? PreferredImage(string? chosen)

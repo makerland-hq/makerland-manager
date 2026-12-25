@@ -165,7 +165,16 @@
                 </StackPanel>
               </c:FormField>
               <c:FormField Header="VM home" Required="True" Hint="{Binding FolderHint}" Error="{Binding HomeError}">
-                <ComboBox Classes="field mono" Width="520" IsEditable="True" ItemsSource="{Binding VmHomes}" Text="{Binding Spec.VmHome, Mode=TwoWay}" />
+                <ComboBox Classes="field mono" Width="520" IsEditable="True" ItemsSource="{Binding VmHomes}" Text="{Binding Spec.VmHome, Mode=TwoWay}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="core:VmHome">
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="{Binding Path}" />
+                        <TextBlock Classes="dim" Text="{Binding FileSystem}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
               </c:FormField>
             </StackPanel>
           </c:FormSection>

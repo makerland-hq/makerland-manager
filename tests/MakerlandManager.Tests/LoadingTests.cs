@@ -357,7 +357,7 @@ public class LoadingTests
         public Task<IReadOnlyList<PlacementTarget>> GetTargetsAsync(CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<PlacementTarget>>(Clusters);
 
         public Task<PlacementOptions> GetOptionsAsync(PlacementTarget target, CancellationToken cancellationToken = default) => Task.FromResult(new PlacementOptions(
-            target, ["C:\\VMs"], ["switch"], [new ImageLibrary(target.Name, "C:\\" + target.Name, target.Name)],
+            target, [new("C:\\VMs", "NTFS")], ["switch"], [new ImageLibrary(target.Name, "C:\\" + target.Name, target.Name)],
             [new HostMemory(target.Nodes[0], 8L << 30, 16L << 30)], new Dictionary<string, string?>(), DateTimeOffset.UtcNow));
 
         public Task<HostRef> FindReaderAsync(ImageLibrary library, CancellationToken cancellationToken = default) => lab.FindReaderAsync(library, cancellationToken);
