@@ -94,7 +94,7 @@ public partial class App : Application
             {
                 if (!quitting)
                 {
-                    windows.ComeForward();
+                    windows.OpenForLaunch();
                 }
             });
             Dispatcher.UIThread.UnhandledException += OnUnhandledException;

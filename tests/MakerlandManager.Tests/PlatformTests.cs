@@ -1,6 +1,8 @@
 using MakerlandManager.Core.Inventory;
 using MakerlandManager.Core.Hosts;
 using System.Diagnostics;
+using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Threading;
 using MakerlandManager.App;
 using MakerlandManager.App.Platform;
@@ -63,7 +65,7 @@ public sealed class PlatformTests : IDisposable
     }
 
     [Fact]
-    public async Task TheMainWindowOpensAtItsLastSizeAndComesForward() => await Headless.Session.Dispatch(async () =>
+    public async Task TheMainWindowOpensAtItsLastSizeAndAnotherLaunchOpensAnother() => await Headless.Session.Dispatch(async () =>
     {
         var sample = new SampleInventory();
         var memory = new WindowMemory();
@@ -74,12 +76,17 @@ public sealed class PlatformTests : IDisposable
         Assert.Equal((1100, 700), (main.ClientSize.Width, main.ClientSize.Height));
         main.Width = 1200;
         Dispatcher.UIThread.RunJobs();
-        windows.ComeForward();
-        Assert.Single(windows.Open);
+        windows.OpenForLaunch();
+        Assert.Equal(2, windows.Open.Count);
+        windows.Open[1].Close();
         main.Close();
         Assert.Equal(1200, memory.Load()!.Width);
-        windows.ComeForward();
-        Assert.Single(windows.Open);
+
+        main = windows.OpenMain();
+        main.WindowState = WindowState.Minimized;
+        windows.OpenForLaunch();
+        Assert.Equal(WindowState.Minimized, main.WindowState);
+        Assert.Equal(new PixelPoint(100, 100), windows.Open[1].Position);
         await Task.Yield();
         return true;
     }, CancellationToken.None);
