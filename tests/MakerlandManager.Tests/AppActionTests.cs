@@ -3,7 +3,9 @@ using Avalonia.Controls.Chrome;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using MakerlandManager.App;
+using MakerlandManager.App.Platform;
 using MakerlandManager.App.ViewModels;
 using MakerlandManager.App.Views;
 using MakerlandManager.Core.Deployment;
@@ -147,6 +149,7 @@ public class AppActionTests
     {
         var windows = new AppWindows(SampleLab.Services(0));
         var main = windows.OpenMain();
+        var row = main.GetVisualDescendants().OfType<Grid>().Single(WindowChrome.GetTitleRow);
         const TitleBarDecorations Usual = TitleBarDecorations.MinimizeButton | TitleBarDecorations.MaximizeButton | TitleBarDecorations.CloseButton;
         Assert.Equal(Usual, WindowDrawnDecorations.GetTitleBarDecorations(main));
         if (!OperatingSystem.IsMacOS())
@@ -154,9 +157,11 @@ public class AppActionTests
             main.KeyPress(Key.F11, RawInputModifiers.None, PhysicalKey.F11, null);
             Assert.Equal(WindowState.FullScreen, main.WindowState);
             Assert.Equal(TitleBarDecorations.All, WindowDrawnDecorations.GetTitleBarDecorations(main));
+            Assert.Equal(16, row.Margin.Right);
             main.KeyPress(Key.F11, RawInputModifiers.None, PhysicalKey.F11, null);
             Assert.Equal(WindowState.Normal, main.WindowState);
             Assert.Equal(Usual, WindowDrawnDecorations.GetTitleBarDecorations(main));
+            Assert.Equal(150, row.Margin.Right);
         }
 
         return true;

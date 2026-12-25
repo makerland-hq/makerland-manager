@@ -6,7 +6,7 @@ namespace MakerlandManager.App.Platform;
 /// <summary>
 /// Where a window's own content may go around the system's title bar controls: the traffic lights at the top left on
 /// macOS, the caption buttons at the top right elsewhere. Windows opt in with attached properties, and these follow the
-/// window into and out of full screen, where macOS hides the traffic lights.
+/// window into and out of full screen, where those controls are hidden.
 /// </summary>
 public static class WindowChrome
 {
@@ -57,10 +57,10 @@ public static class WindowChrome
     public static void SetBelowTitleBar(Control control, bool value) => control.SetValue(BelowTitleBarProperty, value);
 
     private static Thickness TitleRowPadding(bool fullScreen) =>
-        Mac ? new Thickness(fullScreen ? 16 : 84, 0, 16, 0) : new Thickness(12, 0, 150, 0);
+        Mac ? new Thickness(fullScreen ? 16 : 84, 0, 16, 0) : new Thickness(12, 0, fullScreen ? 16 : 150, 0);
 
     private static Thickness BelowTitleBarPadding(bool fullScreen) =>
-        Mac ? new Thickness(0, fullScreen ? 22 : 34, 0, 0) : new Thickness(0, 22, 150, 0);
+        Mac ? new Thickness(0, fullScreen ? 22 : 34, 0, 0) : new Thickness(0, 22, fullScreen ? 0 : 150, 0);
 
     private static readonly AttachedProperty<bool> FollowingProperty =
         AvaloniaProperty.RegisterAttached<Control, bool>("Following", typeof(WindowChrome));
