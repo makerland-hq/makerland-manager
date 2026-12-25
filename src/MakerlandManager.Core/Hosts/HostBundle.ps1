@@ -90,8 +90,29 @@ function Get-MmVms {
     }
 }
 
+function Get-MmFileSystems([string[]] $Paths) {
+    # Win32_Volume calls every cluster volume CSVFS. Only MSFT_Volume's number tells what is under it.
+    $names = @{ 14 = 'NTFS'; 15 = 'ReFS'; 32768 = 'NTFS'; 32769 = 'ReFS' }
+    $volumes = @{}
+    foreach ($v in Get-CimInstance -Namespace root\Microsoft\Windows\Storage -ClassName MSFT_Volume -ErrorAction SilentlyContinue) {
+        $name = $names[[int]$v.CimInstanceProperties['FileSystemType'].Value]
+        if ($v.Path -match '\{[0-9A-Fa-f-]{36}\}') { $volumes[$Matches[0]] = $name }
+        if ([int]$v.DriveLetter) { $volumes["$($v.DriveLetter):"] = $name }
+    }
+
+    $found = @{}
+    foreach ($path in $Paths) {
+        $target = "$((Get-Item -LiteralPath $path -ErrorAction SilentlyContinue).Target)"
+        $volume = if ($target -match 'Volume(\{[0-9A-Fa-f-]{36}\})') { $Matches[1] } elseif ($path -match '^[A-Za-z]:') { $Matches[0] }
+        if ($volume -and $volumes[$volume]) { $found[$path] = $volumes[$volume] }
+    }
+    $found
+}
+
 function Get-MmHost {
-    ConvertTo-Json -Depth 5 -Compress (Get-MmHostFacts)
+    $facts = Get-MmHostFacts
+    $facts.fileSystems = Get-MmFileSystems @(@($facts.vmHome) + @($facts.cluster.csvs) | Where-Object { $_ })
+    ConvertTo-Json -Depth 5 -Compress $facts
 }
 
 function Get-MmInventory {

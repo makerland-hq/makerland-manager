@@ -14,6 +14,12 @@ public sealed record PlacementTarget(string Name, bool IsCluster, IReadOnlyList<
         && string.Equals(HostRef.ShortName(Name), HostRef.ShortName(target.Name), StringComparison.OrdinalIgnoreCase);
 }
 
+/// <param name="FileSystem">NTFS or ReFS, or null when the host reported neither.</param>
+public sealed record VmHome(string Path, string? FileSystem)
+{
+    public override string ToString() => Path;
+}
+
 public sealed record HostMemory(HostRef Host, long FreeBytes, long TotalBytes);
 
 /// <summary>What the image's build recorded about it, from the JSON file beside it.</summary>
@@ -35,7 +41,7 @@ public sealed partial record ImageInfo(string FileName, GuestOs? Os, long SizeBy
 /// <summary>What a target offers a new VM, as of <see cref="AsOf"/>.</summary>
 public sealed record PlacementOptions(
     PlacementTarget Target,
-    IReadOnlyList<string> VmHomes,
+    IReadOnlyList<VmHome> VmHomes,
     IReadOnlyList<string> Switches,
     IReadOnlyList<ImageLibrary> Libraries,
     IReadOnlyList<HostMemory> FreeMemory,

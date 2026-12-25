@@ -90,6 +90,10 @@ public sealed partial class HyperVInventory(HostPool pool, Func<ClientSettings> 
             ? csvs.ToList()
             : csvs.Concat(facts.Select(f => f.Facts.VmHome).OfType<string>()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
+        var fileSystems = facts
+            .SelectMany(f => f.Facts.FileSystems ?? [])
+            .ToLookup(v => v.Key, v => v.Value, StringComparer.OrdinalIgnoreCase);
+
         // A clustered VM can move to any node, so it can use only the switches every node has.
         var switches = facts.Count == 0 ? [] : facts
             .Select(f => (IEnumerable<string>)f.Facts.Switches)
@@ -99,7 +103,7 @@ public sealed partial class HyperVInventory(HostPool pool, Func<ClientSettings> 
         var names = facts.SelectMany(f => new[] { f.Node.Name, f.Facts.Cluster?.Name }).Append(target.Name).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
         return new PlacementOptions(
             target,
-            homes,
+            homes.Select(h => new VmHome(h, fileSystems[h].FirstOrDefault())).ToList(),
             switches,
             Settings.Libraries.Where(l => names.Contains(l.ReadableFrom) || names.Contains(ShortName(l.ReadableFrom))).ToList(),
             facts.Select(f => new HostMemory(f.Node, f.Facts.FreeMemory, f.Facts.TotalMemory)).ToList(),
@@ -428,7 +432,7 @@ public sealed partial class HyperVInventory(HostPool pool, Func<ClientSettings> 
 
 internal sealed record InventoryFacts(HostFacts Host, VmFacts[] Vms);
 
-internal sealed record HostFacts(string Name, long FreeMemory, long TotalMemory, string? VmHome, string? Refresher, string[] Switches, ClusterFacts? Cluster);
+internal sealed record HostFacts(string Name, long FreeMemory, long TotalMemory, string? VmHome, string? Refresher, string[] Switches, ClusterFacts? Cluster, Dictionary<string, string>? FileSystems = null);
 
 internal sealed record ClusterFacts(string Name, NodeFacts[] Nodes, string[] Vms, string[] Csvs);
 
