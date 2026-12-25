@@ -1,0 +1,29 @@
+name: Retry CI without a runner
+
+# GitHub cancels a job that waits 15 minutes for a hosted runner, which the macOS jobs sometimes do.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  retry:
+    name: Retry
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 6
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+    steps:
+      - run: |
+          set -euo pipefail
+          # A job that never got a runner is cancelled with no steps.
+          starved=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" --jq '
+            (.jobs | any(.conclusion == "cancelled" and (.steps | length) == 0))
+            and (.jobs | all(.conclusion != "failure"))')
+          echo "Never got a runner: $starved"
+          if [ "$starved" = true ]; then gh run rerun "$RUN_ID" --failed; fi
