@@ -340,6 +340,12 @@ public sealed class AppWindows(AppServices services)
             var zoom = Item("Zoom", null, () => owner.WindowState = owner.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized);
             zoom.IsEnabled = owner.CanMaximize;
             menu.Add(zoom);
+            // macOS adds its own.
+            if (owner.CanMaximize && !OperatingSystem.IsMacOS())
+            {
+                menu.Add(Item("Full Screen", "F11", () => owner.WindowState = owner.WindowState == WindowState.FullScreen ? WindowState.Normal : WindowState.FullScreen));
+            }
+
             menu.Add(new NativeMenuItemSeparator());
             foreach (var window in open)
             {

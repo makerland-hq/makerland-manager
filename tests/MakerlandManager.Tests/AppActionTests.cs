@@ -1,3 +1,5 @@
+using Avalonia.Controls;
+using Avalonia.Controls.Chrome;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
@@ -137,6 +139,26 @@ public class AppActionTests
         main.KeyPress(Key.J, modifier, PhysicalKey.J, null);
         Assert.False(model.ShowJobs);
         Snap(main, "main-no-jobs");
+        return true;
+    }, CancellationToken.None);
+
+    [Fact]
+    public async Task FullScreenIsInTheWindowMenuAndNotTheTitleBar() => await Session.Dispatch(() =>
+    {
+        var windows = new AppWindows(SampleLab.Services(0));
+        var main = windows.OpenMain();
+        const TitleBarDecorations Usual = TitleBarDecorations.MinimizeButton | TitleBarDecorations.MaximizeButton | TitleBarDecorations.CloseButton;
+        Assert.Equal(Usual, WindowDrawnDecorations.GetTitleBarDecorations(main));
+        if (!OperatingSystem.IsMacOS())
+        {
+            main.KeyPress(Key.F11, RawInputModifiers.None, PhysicalKey.F11, null);
+            Assert.Equal(WindowState.FullScreen, main.WindowState);
+            Assert.Equal(TitleBarDecorations.All, WindowDrawnDecorations.GetTitleBarDecorations(main));
+            main.KeyPress(Key.F11, RawInputModifiers.None, PhysicalKey.F11, null);
+            Assert.Equal(WindowState.Normal, main.WindowState);
+            Assert.Equal(Usual, WindowDrawnDecorations.GetTitleBarDecorations(main));
+        }
+
         return true;
     }, CancellationToken.None);
 

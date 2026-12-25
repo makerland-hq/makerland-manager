@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
         xmlns:c="using:MakerlandManager.App.Controls"
         xmlns:p="using:MakerlandManager.App.Platform">
 
@@ -15,6 +16,13 @@
     <Setter Property="TextElement.LetterSpacing">
       <OnPlatform x:TypeArguments="x:Double" Default="0" macOS="0.3" />
     </Setter>
+  </Style>
+  <!-- Avalonia draws these over the content on Windows. In full screen they're on a bar of their own, shown at the top edge. -->
+  <Style Selector="Window[ExtendClientAreaToDecorationsHint=True]">
+    <Setter Property="chrome:WindowDrawnDecorations.TitleBarDecorations" Value="MinimizeButton,MaximizeButton,CloseButton" />
+  </Style>
+  <Style Selector="Window[ExtendClientAreaToDecorationsHint=True][WindowState=FullScreen]">
+    <Setter Property="chrome:WindowDrawnDecorations.TitleBarDecorations" Value="All" />
   </Style>
   <Style Selector="TextBlock.dim">
     <Setter Property="Foreground" Value="{DynamicResource MlTextDim}" />
