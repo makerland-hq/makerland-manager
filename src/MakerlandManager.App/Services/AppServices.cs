@@ -108,7 +108,12 @@ public sealed class AppServices : IAsyncDisposable
         var ssh = new SshAccess(
             () => store.Current.SignInCommand is { Length: > 0 } command ? new SignInCommand(command) : null,
             ct => SshAgent.GetStatusAsync(null, ct));
-        var sessions = new SshHostSessions(User) { ReadAgent = ct => ssh.CheckAsync().WaitAsync(ct) };
+        var sessions = new SshHostSessions(User)
+        {
+            ReadAgent = ct => ssh.CheckAsync().WaitAsync(ct),
+            // On Windows the app's console is hidden, so a prompt there would wait unseen until the connection times out.
+            AllowPrompts = !OperatingSystem.IsWindows(),
+        };
         var pool = new HostPool(sessions);
         var hosts = new HyperVInventory(pool, () => store.Current) { TopologyPath = Path.Combine(ClientSettings.CacheDirectory, "topology.json") };
         return new AppServices(

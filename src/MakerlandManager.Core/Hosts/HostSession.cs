@@ -61,6 +61,11 @@ public sealed class SshHostSessions(Func<string?> userName, TimeProvider? time =
 
     public TimeSpan ConnectTimeout { get; init; } = TimeSpan.FromSeconds(15);
 
+    /// <summary>
+    /// Whether <c>ssh</c> may ask on the console, as about an unknown host key. Without it such a connection fails at once.
+    /// </summary>
+    public bool AllowPrompts { get; init; } = true;
+
     /// <summary>The agent's status, from <see cref="SshAgent.GetStatusAsync"/> unless another reader is given.</summary>
     public Func<CancellationToken, Task<SshAgentStatus>>? ReadAgent { get; init; }
 
@@ -82,6 +87,11 @@ public sealed class SshHostSessions(Func<string?> userName, TimeProvider? time =
 
         // A link that dies silently, as when a laptop sleeps, ends the session in a minute rather than hanging it.
         var options = new System.Collections.Hashtable { ["ServerAliveInterval"] = "15", ["ServerAliveCountMax"] = "4" };
+        if (!AllowPrompts)
+        {
+            options["BatchMode"] = "yes";
+        }
+
         var connection = new SSHConnectionInfo(userName(), host, keyFilePath: null, port: 0, subsystem: null, (int)ConnectTimeout.TotalMilliseconds, options);
         var runspace = RunspaceFactory.CreateRunspace(connection);
         try
